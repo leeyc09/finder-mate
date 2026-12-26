@@ -1,0 +1,176 @@
+# Finder Mate
+
+macOS Finder에 **탭 막대, 듀얼 모드, 색상 라벨, Visor, 잘라내기, 경로 복사**를 더해 주는 앱입니다.
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-커피_사주기-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/K2L2298U89)
+[![후원하기](https://img.shields.io/badge/GitHub_Sponsors-후원하기-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
+
+> *English: Finder Mate adds tabs, dual mode, coloured labels and a Visor to Finder. It is an independent rewrite for people who miss TotalFinder. Apple silicon only, tested on macOS 27.2 only, and it requires System Integrity Protection to be off.*
+
+![탭과 색상 라벨](docs/tabs.png)
+
+## 왜 만들었나요?
+
+[TotalFinder](https://totalfinder.binaryage.com/)는 오랫동안 Finder를 편하게 만들어 준 앱입니다. 하지만 제작사 BinaryAge가 [2021년 1월에 개발 종료를 알렸고](https://blog.binaryage.com/totalfinder-totalspaces-future/), 공식 홈페이지의 지원 목록도 macOS 13에서 멈춰 있습니다.
+
+제 Mac을 macOS 27.2로 올리자 TotalFinder 1.15.1은 창의 닫기 버튼이 눌리지 않는 등 제대로 쓸 수 없었습니다. 그래서 자주 쓰던 기능을 macOS 27.2에서 돌아가도록 처음부터 다시 만들었습니다.
+
+TotalFinder의 코드, 이미지, 라이선스 기능은 들어 있지 않습니다. BinaryAge나 Apple과는 관계없는 개인 프로젝트입니다.
+
+## ⚠️ 설치 전에 꼭 읽어 주세요
+
+- **Mac의 보안 기능을 꺼야 합니다.** Finder 안에 코드를 넣는 방식이라 시스템 무결성 보호(SIP)와 라이브러리 검증을 끈 상태가 필요합니다. 이 설정은 Finder뿐 아니라 **Mac 전체의 보안을 낮춥니다.** 무슨 뜻인지 잘 모르겠다면 설치하지 않는 것이 좋습니다.
+- 회사 Mac이나 중요한 자료가 있는 Mac에는 권하지 않습니다.
+- 개인이 만든 초기 버전(0.1)이고, 시험한 Mac은 한 대입니다. 문제가 생겨도 책임질 수 없으니 먼저 백업해 주세요.
+
+## 필요한 환경
+
+| 항목 | 조건 |
+|---|---|
+| Mac | Apple Silicon (Intel은 지원하지 않음) |
+| macOS | **27.2에서만 시험함** |
+| Finder | 버전 `1865.1.20`. 다른 버전이면 Finder에 들어가지 않고 멈춤 |
+| 개발 도구 | Xcode와 `Apple Development` 인증서 |
+
+Finder 버전은 이렇게 확인합니다.
+
+```bash
+defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
+```
+
+인증서는 Xcode의 **Settings → Accounts**에서 Apple 계정을 추가하고 **Manage Certificates… → + → Apple Development**로 만듭니다. Finder에 들어가는 코드는 같은 개발자가 서명한 것만 받아들이기 때문에, 완성된 앱 대신 직접 빌드하는 방법을 안내합니다.
+
+## 기능
+
+| 기능 | 사용법 |
+|---|---|
+| 탭 막대 | 창 위에 항상 보임. 끌어서 순서를 바꾸거나 밖으로 끌어 새 창으로 분리 |
+| 새 탭 | `⌘T` 또는 `+`. 보고 있던 폴더가 열림 |
+| 닫은 탭 다시 열기 | `⇧⌘T` |
+| 번호로 탭 바꾸기 | `⌘1`~`⌘9` (기본 꺼짐) |
+| 듀얼 모드 | `⌘U`. 두 폴더를 나란히 보기 |
+| 잘라내기 | `⌘X` 후 `⌘V`, 또는 오른쪽 클릭 메뉴 |
+| 경로 복사 | 오른쪽 클릭 → 경로 복사. 경로, URL, HFS, Windows, 이름 |
+| 색상 라벨 | 태그 색을 파일 이름에 칠함 |
+| 컬러 사이드바 | 사이드바 기호를 실제 폴더 아이콘으로 바꿈 |
+| Visor | `⌃⌥`` ` ``. 어느 앱에서든 화면 아래에서 Finder가 올라옴 |
+| Dock 진행 막대 | 파일을 복사할 때 Dock의 Finder 아이콘에 표시 |
+
+### 듀얼 모드
+![듀얼 모드](docs/dual.png)
+
+### 아이콘 보기의 색상 라벨
+![아이콘 보기](docs/icons.png)
+
+### 오른쪽 클릭 메뉴
+<img src="docs/menu.png" width="280" alt="잘라내기와 경로 복사가 들어간 메뉴">
+
+### 설정
+<img src="docs/settings.png" width="520" alt="설정 화면">
+
+메뉴 막대의 Finder Mate 아이콘에서 **설정…**을 고르거나, 앱을 한 번 더 열면 나옵니다.
+
+## 설치
+
+### 1. 보안 설정 바꾸기
+
+시험한 Mac의 설정은 아래 세 가지입니다. 이 가운데 일부만으로 충분한지는 확인하지 못했습니다.
+
+1. Mac을 끈 뒤 전원 버튼을 길게 눌러 **옵션 → 계속**으로 복구 모드에 들어갑니다. **유틸리티 → 터미널**에서 실행하고 재시동합니다.
+   ```bash
+   csrutil disable
+   ```
+2. 재시동한 뒤 터미널에서 실행하고, 다시 한 번 재시동합니다.
+   ```bash
+   sudo defaults write /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation -bool true
+   sudo nvram boot-args=-arm64e_preview_abi
+   ```
+   `boot-args`를 이미 쓰고 있다면 `nvram boot-args`로 먼저 확인하세요. 위 명령은 기존 값을 덮어씁니다.
+
+### 2. 빌드하고 설치하기
+
+```bash
+git clone https://github.com/leeyc09/finder-mate.git
+cd finder-mate
+
+./build.sh                  # 앱
+./inside/build.sh           # Finder에 넣는 부분
+./inside/build.sh payload   # 시험을 통과하면 사용자 폴더에 설치
+
+sudo mkdir -p /Library/ScriptingAdditions
+sudo ditto inside/build/FinderMate.osax /Library/ScriptingAdditions/FinderMate.osax
+sudo chown -R root:wheel /Library/ScriptingAdditions/FinderMate.osax
+
+mkdir -p ~/Applications
+ditto "build/Finder Mate.app" ~/Applications/"Finder Mate.app"
+open ~/Applications/"Finder Mate.app"
+```
+
+`payload` 단계에서는 가짜 Finder 창이 잠깐 여러 개 뜹니다. 안전 시험이니 끝날 때까지 두면 됩니다.
+
+TotalFinder를 쓰고 있다면 먼저 종료하고 로그인 항목에서도 빼 주세요. 켜져 있으면 Finder Mate는 Finder에 들어가지 않고 기다립니다.
+
+### 3. 권한 허용하기
+
+| 권한 | 쓰는 곳 | 켜는 곳 |
+|---|---|---|
+| **손쉬운 사용** | `⌘X`, `⌘V` 키를 받아 파일 이동으로 바꿈 | 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용 |
+| **자동화 (Finder)** | 선택한 파일의 경로를 읽고, Finder에 기능을 넣음 | 처음 쓸 때 나오는 창에서 허용 |
+| **로그인 항목** (선택) | Mac을 켤 때 자동으로 열기 | Finder Mate 설정 → 일반 |
+
+"스크립팅 추가 명령"을 보내도 되는지 묻는 창이 나오면 허용해 주세요. Finder에 기능을 넣는 데 필요합니다.
+
+설정의 **일반** 탭에서 상태가 **작동 중**이면 설치가 끝난 것입니다. 앱은 인터넷에 접속하지 않습니다.
+
+## 문제가 생기면
+
+| 증상 | 확인할 것 |
+|---|---|
+| 상태에 `not tested with Finder …` | 지원하지 않는 Finder 버전입니다. macOS 업데이트 뒤에 나올 수 있습니다 |
+| 상태에 `refused: signature` | `inside/build.sh`와 `inside/build.sh payload`를 같은 인증서로 다시 빌드하고 설치합니다 |
+| 상태에 `no permission` | 자동화 권한을 확인합니다 |
+| `⌘X`, `⌘V`가 안 됨 | 손쉬운 사용 권한을 확인합니다 |
+| Finder가 이상함 | 설정에서 **Finder 안에서 작동**을 끄면 바로 원래 Finder로 돌아갑니다 |
+
+Finder가 1분 안에 두 번 꺼지면 Finder Mate는 스스로 멈춥니다.
+
+## 지우는 방법
+
+1. 설정에서 **Finder 안에서 작동**과 **로그인할 때 열기**를 끄고 앱을 종료합니다.
+2. 파일을 지웁니다.
+   ```bash
+   sudo rm -rf /Library/ScriptingAdditions/FinderMate.osax
+   rm -rf ~/Applications/"Finder Mate.app" ~/Library/"Application Support"/"Finder Mate"
+   defaults delete local.findermate
+   ```
+3. 보안 설정을 되돌립니다. **다른 앱 때문에 꺼 둔 것이 아니라면 꼭 되돌려 주세요.**
+   ```bash
+   sudo defaults delete /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation
+   sudo nvram -d boot-args
+   ```
+   그다음 복구 모드의 터미널에서 `csrutil enable`을 실행하고 재시동합니다.
+
+## 아직 안 되는 것
+
+- 갤러리 보기의 색상 라벨
+- iCloud, AirDrop, 네트워크, 휴지통 등 일부 사이드바 아이콘의 색
+- Visor의 자유로운 크기와 위치, Visor 외의 단축키 바꾸기
+- 모니터 두 대와 전체 화면 앱 위의 Visor는 시험하지 않음
+- 화면 언어는 한국어만 지원
+
+동작 원리와 개발 기록은 [SPEC.md](SPEC.md)에 있습니다.
+
+## 후원
+
+도움이 되셨다면 커피 한 잔으로 응원해 주세요. ☕️
+
+- [Ko-fi에서 커피 사주기](https://ko-fi.com/K2L2298U89)
+- [GitHub Sponsors로 후원하기](https://github.com/sponsors/leeyc09)
+
+## 라이선스
+
+[GPL-3.0](LICENSE). 자유롭게 쓰고 고칠 수 있으며, 고친 것을 배포할 때는 소스도 같은 라이선스로 공개해야 합니다.
+
+---
+
+TotalFinder는 BinaryAge의, Finder와 macOS는 Apple Inc.의 이름 또는 상표입니다.

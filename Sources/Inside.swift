@@ -1,0 +1,67 @@
+import AppKit
+
+/// The part that runs inside Finder (see inside/): puts it there once each time Finder starts, and passes on what the menu asks.
+final class Inside {
+    static let addition = "/Library/ScriptingAdditions/FinderMate.osax"
+    private(set) var isIn = false, note = ""
+    var isWanted = true
+    private var entered: Date?, falls = 0      // Finder gone within a minute of our coming in, twice: stay out
+    private let center = DistributedNotificationCenter.default()
+    var isInstalled: Bool { FileManager.default.fileExists(atPath: Inside.addition) }
+
+    var settings: () -> String = { "{}" }, onAsk: (String) -> Void = { _ in }
+    func sendSettings() { send("local.findermate.payload", settings()) }
+    /// Files were cut, and the clipboard's count is now this: the menu inside Finder offers to move them. -1 when no longer.
+    func live(_ n: Int) { send("local.findermate.payload", "live:\(n)") }
+    var state: String {
+        if isIn { return "작동 중" }
+        if !isWanted { return "꺼짐" }
+        if Finder.totalFinderOn { return "TotalFinder가 켜져 있어 쉬는 중" }
+        if !isInstalled { return "Finder에 넣는 부분이 설치되지 않음" }
+        return note.isEmpty ? "Finder를 기다리는 중" : note
+    }
+
+    func start() {
+        center.addObserver(forName: .init("local.findermate.ask"), object: nil, queue: .main) { [weak self] n in if let s = n.object as? String { self?.onAsk(s) } }
+        center.addObserver(forName: .init("local.findermate.inside"), object: nil, queue: .main) { [weak self] n in self?.isIn = (n.object as? String) == "in"; if self?.isIn == true { self?.note = ""; self?.sendSettings(); self?.entered = Date() } }
+        center.addObserver(forName: .init("local.findermate.reply"), object: nil, queue: .main) { [weak self] n in self?.heard(n.object as? String) }
+        let w = NSWorkspace.shared.notificationCenter
+        func app(_ n: Notification) -> String? { (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier }
+        w.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] n in
+            if app(n) == finderID { self?.enter(after: 2) }
+            if app(n) == totalFinderID, self?.isIn == true { self?.send("local.findermate.command", "unload") }     // one tab strip is enough
+        }
+        w.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { [weak self] n in if app(n) == finderID { self?.finderWent() } }
+        send("local.findermate.payload", "hello"); enter(after: 1)
+    }
+    func set(_ on: Bool) { isWanted = on; falls = 0; if on { enter(after: 0) } else { send("local.findermate.command", "unload") } }
+    private func finderWent() {
+        if let e = entered, Date().timeIntervalSince(e) < 60 { falls += 1 } else { falls = 0 }
+        isIn = false; entered = nil
+        if falls >= 2 { note = "Finder가 두 번 꺼져서 멈춤" }
+    }
+    func visor() { send("local.findermate.payload", "visor") }
+    func dual() { send("local.findermate.payload", "dual") }
+    private func send(_ name: String, _ s: String) { center.postNotificationName(.init(name), object: s, userInfo: nil, deliverImmediately: true) }
+    private func heard(_ s: String?) { if let s, s.hasPrefix("refused") || s.hasPrefix("failed") { note = s }; UserDefaults.standard.set(s, forKey: "lastAnswer") }
+
+    private func enter(after t: Double, tries: Int = 3) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + t) { [self] in
+            guard isWanted, falls < 2, !isIn, isInstalled, !Finder.totalFinderOn, let pid = Finder.running?.processIdentifier else { return }
+            DispatchQueue.global().async {
+                let to = NSAppleEventDescriptor(processIdentifier: pid)
+                func ask(_ c: String, _ i: String, _ wait: Double) throws -> NSAppleEventDescriptor {
+                    func code(_ s: String) -> UInt32 { s.utf8.reduce(0) { $0 << 8 | UInt32($1) } }
+                    return try NSAppleEventDescriptor(eventClass: code(c), eventID: code(i), targetDescriptor: to, returnID: -1, transactionID: 0).sendEvent(options: .waitForReply, timeout: wait)
+                }
+                _ = try? ask("ascr", "gdut", 10)                  // Finder reads its scripting additions
+                var s: String?
+                do { s = try ask("FMAT", "load", 60).paramDescriptor(forKeyword: 0x2D2D_2D2D)?.stringValue } catch { s = (error as NSError).code == -1743 ? "failed: no permission" : "failed: \((error as NSError).code)" }
+                DispatchQueue.main.async {
+                    self.heard(s ?? "failed: no answer")
+                    if !self.isIn, tries > 1, s?.hasPrefix("refused") != true { self.enter(after: 8, tries: tries - 1) }
+                }
+            }
+        }
+    }
+}
