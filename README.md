@@ -2,7 +2,7 @@
 
 macOS Finder에 **탭 막대, 듀얼 모드, 색상 라벨, Visor, 잘라내기, 경로 복사**를 더해 주는 앱입니다.
 
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/K2L2298U89)
+[![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
 > *English: Finder Mate adds tabs, dual mode, coloured labels and a Visor to Finder. It is an independent rewrite for people who miss TotalFinder. Apple silicon only, tested on macOS 27.2 only, and it requires System Integrity Protection to be off.*
 
@@ -163,7 +163,7 @@ Finder가 1분 안에 두 번 꺼지면 Finder Mate는 스스로 멈춥니다.
 
 도움이 되셨다면 커피 한 잔으로 응원해 주세요. ☕️
 
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/K2L2298U89)
+[![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
 ## 라이선스
 
