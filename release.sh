@@ -19,3 +19,4 @@ cp install.sh LICENSE $D; cp "guide/Read Me First.html" $D
 TEAM=$(codesign -dvv "build/Finder Mate.app" 2>&1 | sed -n 's/^TeamIdentifier=//p')
 if grep -rlaiF -e "$(id -un)" -e "$(id -F)" -e "$(git config user.email)" -e "$TEAM" $D; then echo "personal traces in the files above: stopped"; exit 1; fi
 (cd dist && ditto -c -k --norsrc --noextattr --keepParent FinderMate-$V FinderMate-$V.zip); shasum -a 256 dist/*.zip
+rm -rf "build/Finder Mate.app" "dist/FinderMate-$V"      # or Spotlight would offer them as a second Finder Mate

@@ -24,7 +24,7 @@ No contiene código, imágenes ni funciones de licencia de TotalFinder. Es un pr
 
 - **Hay que desactivar funciones de seguridad del Mac.** Finder Mate introduce código en Finder, y para ello la protección de integridad del sistema (SIP) y la validación de bibliotecas deben estar desactivadas. Esto **reduce la seguridad de todo el Mac**, no solo de Finder. Si no tienes claro qué significa, es mejor no instalarlo.
 - No se recomienda en un Mac de trabajo ni en uno con datos importantes.
-- Es una versión temprana (0.3), hecha por una persona y probada en un solo Mac. No tiene garantía, así que haz antes una copia de seguridad.
+- Es una versión temprana (0.3.1), hecha por una persona y probada en un solo Mac. No tiene garantía, así que haz antes una copia de seguridad.
 
 ## Requisitos
 
@@ -163,6 +163,7 @@ Para restaurar las pestañas, guarda las rutas de las carpetas abiertas solo en 
 | Estado: **Bloqueado: las firmas no coinciden** | Ejecuta de nuevo `inside/build.sh` e `inside/build.sh payload` con el mismo certificado y vuelve a instalar |
 | Estado: **Necesita permiso para automatizar Finder** | Comprueba el permiso de automatización |
 | `⌘X` o `⌘V` no funcionan | Comprueba el permiso de accesibilidad |
+| El teclado y el ratón dejan de funcionar al quitar el permiso de Accesibilidad (0.3 y anteriores) | Reinicia el Mac y actualiza a la 0.3.1 o posterior. En versiones anteriores, cierra Finder Mate antes de desactivar o quitar el permiso |
 | Finder se comporta de forma extraña | Desactiva **Funcionar dentro de Finder** en los ajustes. Finder vuelve a la normalidad al instante |
 
 Si Finder se cierra dos veces en un minuto, Finder Mate se detiene por sí solo.

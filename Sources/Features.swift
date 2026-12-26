@@ -45,28 +45,47 @@ final class DualMode {
 /// Sees keys before Finder does.
 final class Input {
     static let mark: Int64 = 0x464D_4154          // on the keys this app sends, so that it does not answer itself
-    private var tap: CFMachPort?
+    private var tap: CFMachPort?, source: CFRunLoopSource?, breaks = 0, watch: Timer?
     private(set) var cut = Cut()
     var dualOn = true, cutOn = true
     var onCut: (Int) -> Void = { _ in }
     var onDual: () -> Void = {}, dualIsInside: () -> Bool = { false }
 
-    func start() -> Bool {
+    /// Listens only while Finder is in front. When somebody takes the Accessibility permission away from an app that is
+    /// listening, macOS can block the keyboard and mouse of the whole Mac. That happens in System Settings, so by then this has let go.
+    func follow(finderInFront: Bool) { breaks = 0; if finderInFront { _ = start() } else { stop() } }
+    func stop() {
+        guard let t = tap else { return }
+        CGEvent.tapEnable(tap: t, enable: false); if let s = source { CFRunLoopRemoveSource(CFRunLoopGetMain(), s, .commonModes) }
+        CFMachPortInvalidate(t); tap = nil; source = nil; watch?.invalidate(); watch = nil
+    }
+    /// macOS cut the connection: this was too slow, or is not allowed any more. Never just switch it on again. Let go, and ask for a new one a few times at most.
+    private func broken() {
+        stop(); breaks += 1; guard breaks <= 3 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [self] in if Finder.isFront { _ = start() } }
+    }
+    @discardableResult private func start() -> Bool {
         if tap != nil { return true }
+        guard AXIsProcessTrusted() else { return false }
         let mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
         let me = Unmanaged.passUnretained(self).toOpaque()
         guard let t = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask,
               callback: { _, type, e, me in Unmanaged<Input>.fromOpaque(me!).takeUnretainedValue().handle(type, e) ? nil : Unmanaged.passUnretained(e) },
               userInfo: me) else { return false }
-        tap = t
-        CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, t, 0), .commonModes)
+        tap = t; source = CFMachPortCreateRunLoopSource(nil, t, 0)
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: t, enable: true)
+        // macOS does not always say that it cut the connection, so look
+        let w = Timer(timeInterval: 1, repeats: true) { [self] _ in
+            if !AXIsProcessTrusted() || !Finder.isFront { stop() } else if let t = tap, !CGEvent.tapIsEnabled(tap: t) { broken() }
+        }
+        RunLoop.main.add(w, forMode: .common); watch = w
         return true
     }
 
     /// True when the event is used up here.
     private func handle(_ type: CGEventType, _ e: CGEvent) -> Bool {
-        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput { if let t = tap { CGEvent.tapEnable(tap: t, enable: true) }; return false }
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput { DispatchQueue.main.async { if self.tap != nil { self.broken() } }; return false }
         guard e.getIntegerValueField(.eventSourceUserData) != Input.mark else { return false }
         let k = classify(code: e.getIntegerValueField(.keyboardEventKeycode), flags: e.flags)
         guard k != .other, Finder.isFront, !Finder.totalFinderOn else { return false }    // TotalFinder has these keys itself

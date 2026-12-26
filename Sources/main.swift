@@ -8,6 +8,11 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let quiet = CommandLine.arguments.contains("--no-prompt")
 
     func applicationDidFinishLaunching(_ n: Notification) {
+        if let e = elder {      // show its settings and leave, before anything asks for a permission
+            guard let u = e.bundleURL else { exit(0) }
+            NSWorkspace.shared.openApplication(at: u, configuration: .init()) { _, _ in exit(0) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { exit(0) }; return
+        }
         store.register(defaults: Setting.usual)
         inside.isWanted = store.bool(forKey: "inside"); inside.settings = { [store] in Setting.forInside(store) }; inside.onAsk = { [self] in asked($0) }; inside.start()
         input.onCut = { [self] in inside.live($0) }
@@ -61,9 +66,22 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     @objc func visor() { if inside.isIn { inside.visor() } else { NSSound.beep() } }
     func load() { visorKey(store.bool(forKey: "visor")); input.dualOn = store.bool(forKey: "dual"); input.cutOn = store.bool(forKey: "cut") }
-    func connect() {        // keeps asking, so that it starts as soon as the permission is given
-        if AXIsProcessTrusted(), input.start() { print("ready"); fflush(stdout); return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.connect() }
+    /// Tries again each time Finder comes to the front, so it starts working once the permission is given.
+    func connect() {
+        let c = NSWorkspace.shared.notificationCenter
+        c.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [input] n in
+            input.follow(finderInFront: (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier == finderID)
+        }
+        input.follow(finderInFront: Finder.isFront)
+    }
+    /// Another copy that was here first. Two would both answer the same keys, and macOS mixes up their permissions.
+    private var elder: NSRunningApplication? {
+        let me = NSRunningApplication.current
+        return NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "").first {
+            guard $0.processIdentifier != me.processIdentifier, !$0.isTerminated else { return false }
+            guard let a = $0.launchDate, let b = me.launchDate, a != b else { return $0.processIdentifier < me.processIdentifier }
+            return a < b
+        }
     }
 
     func menuNeedsUpdate(_ m: NSMenu) {

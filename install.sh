@@ -101,6 +101,7 @@ fi
 
 step "Installing the app in ~/Applications" "앱을 ~/Applications에 설치"
 mkdir -p "$HOME/Applications"; rm -rf "$APP.new"; run ditto "$APPSRC" "$APP.new"
+[ -n "$READY" ] || rm -rf "$APPSRC"      # or Spotlight would offer it as a second Finder Mate
 if pkill -x FinderMate; then for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -x FinderMate >/dev/null || break; sleep 0.3; done; fi
 rm -rf "$APP"; run mv "$APP.new" "$APP"; ok "Installed" "완료"
 

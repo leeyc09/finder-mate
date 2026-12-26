@@ -24,7 +24,7 @@ It contains no code, images or licensing features from TotalFinder. This is a pe
 
 - **You have to turn off security features of your Mac.** Finder Mate puts code into Finder, which requires System Integrity Protection (SIP) and library validation to be off. This **lowers the security of the whole Mac**, not only of Finder. If you are not sure what that means, it is better not to install it.
 - Do not use it on a work Mac or on a Mac with important data.
-- This is an early version (0.3) by one person, tested on one Mac. It comes with no warranty, so back up first.
+- This is an early version (0.3.1) by one person, tested on one Mac. It comes with no warranty, so back up first.
 
 ## Requirements
 
@@ -163,6 +163,7 @@ To restore your tabs, it saves the paths of open folders on this Mac only, in `~
 | Status: **Blocked: the signatures do not match** | Run `inside/build.sh` and `inside/build.sh payload` again with the same certificate, then install again |
 | Status: **Needs permission to automate Finder** | Check the Automation permission |
 | `⌘X` or `⌘V` does not work | Check the Accessibility permission |
+| The keyboard and mouse stop working after the Accessibility permission is removed (0.3 and earlier) | Restart the Mac and update to 0.3.1 or later. In older versions, quit Finder Mate before you turn it off or remove it under Accessibility |
 | Finder behaves strangely | Turn off **Work inside Finder** in the settings. Finder goes back to normal at once |
 
 If Finder quits twice within a minute, Finder Mate stops by itself.
