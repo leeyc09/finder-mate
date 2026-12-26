@@ -613,7 +613,7 @@ static NSRect below(NSRect f) { f.origin.y -= NSHeight(f) + 40; return f; }
 - (void)raise {
     NSWindow *w = _visor.tabGroup.selectedWindow ?: _visor; NSRect f = [self visorPlace]; _down = NO;
     NSRunningApplication *a = NSWorkspace.sharedWorkspace.frontmostApplication; if (![a isEqual:NSRunningApplication.currentApplication]) _before = a;
-    for (NSWindow *t in _parked ?: tabsOf(w)) t.collectionBehavior = (_manner & ~(NSWindowCollectionBehaviorFullScreenPrimary | NSWindowCollectionBehaviorCanJoinAllSpaces)) | NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenAuxiliary;
+    for (NSWindow *t in _parked ?: tabsOf(w)) { t.collectionBehavior = (_manner & ~(NSWindowCollectionBehaviorFullScreenPrimary | NSWindowCollectionBehaviorCanJoinAllSpaces)) | NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenAuxiliary; t.restorable = NO; }      // or Finder would bring the Visor back as a plain window
     [w setFrame:below(f) display:NO]; [w orderFront:nil]; [self unpark:w]; [NSApp activateIgnoringOtherApps:YES]; [w makeKeyAndOrderFront:nil]; [self now];
     [self slide:w to:f then:^{ if (w.visible) { [w setFrame:f display:YES]; level(w); [self soon]; } }];
 }
@@ -628,7 +628,7 @@ static NSRect below(NSRect f) { f.origin.y -= NSHeight(f) + 40; return f; }
 }
 - (void)unvisor {
     NSWindow *v = _visor; if (!v) return; if (_down) { [v orderFront:nil]; [self unpark:v]; } _visor = nil;
-    for (NSWindow *t in tabsOf(v)) t.collectionBehavior = _manner;
+    for (NSWindow *t in tabsOf(v)) { t.collectionBehavior = _manner; t.restorable = YES; }
     NSWindow *w = v.tabGroup.selectedWindow ?: v; if (_down || _sliding) [w orderFront:nil]; [w setFrame:_home display:YES]; level(w); _down = NO;
 }
 - (FMPair *)pairOf:(NSWindow *)w { for (FMPair *p in _pairs) if (p.left == w || p.right == w) return p; return nil; }

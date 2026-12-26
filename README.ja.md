@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="96" alt="">
+
 # Finder Mate
 
 [English](README.md) · [한국어](README.ko.md) · **日本語** · [简体中文](README.zh-Hans.md) · [Español](README.es.md)
@@ -22,7 +24,7 @@ TotalFinderのコード、画像、ライセンス機能は含まれていませ
 
 - **Macの保護機能をオフにする必要があります。** Finderの中にコードを入れる方式のため、システム整合性保護（SIP）とライブラリ検証をオフにします。Finderだけでなく**Mac全体の安全性が下がります。** 意味がよくわからない場合は、インストールしないことをおすすめします。
 - 仕事用のMacや大切なデータのあるMacでは使わないでください。
-- 個人が作った初期バージョン（0.2.1）で、確認したMacは1台だけです。無保証ですので、先にバックアップを取ってください。
+- 個人が作った初期バージョン（0.3）で、確認したMacは1台だけです。無保証ですので、先にバックアップを取ってください。
 
 ## 必要な環境
 
@@ -31,7 +33,7 @@ TotalFinderのコード、画像、ライセンス機能は含まれていませ
 | Mac | Appleシリコン（Intelは非対応） |
 | macOS | **27.2でのみ確認** |
 | Finder | バージョン `1865.1.20`。ほかのバージョンではFinderに入りません |
-| 開発ツール | Xcodeと`Apple Development`証明書 |
+| 開発ツール | 自分でビルドする場合のみ：Xcodeと`Apple Development`証明書 |
 
 Finderのバージョンは次のコマンドで確認できます。
 
@@ -39,7 +41,7 @@ Finderのバージョンは次のコマンドで確認できます。
 defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
 ```
 
-証明書は、Xcodeの**Settings → Accounts**でAppleアカウントを追加し、**Manage Certificates… → + → Apple Development**で作ります。Finderに入るコードは同じ開発者が署名したものしか受け付けないため、完成したアプリの配布ではなく、ご自身でビルドする方法を案内しています。
+自分でビルドするには証明書が必要です。Xcodeの**Settings → Accounts**でAppleアカウントを追加し、**Manage Certificates… → + → Apple Development**で作ります。ダウンロード版にはXcodeも証明書も必要ありません。
 
 ## 機能
 
@@ -97,12 +99,26 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
    ```
    すでに`boot-args`を使っている場合は、先に`nvram boot-args`で確認してください。上のコマンドは既存の値を上書きします。
 
-### 2. ビルドとインストール
+### 2. インストールする
+
+**ダウンロード（Xcode不要）。** [最新リリース](https://github.com/leeyc09/finder-mate/releases/latest)から`FinderMate-<バージョン>.zip`を入手して展開します。ターミナルに`bash`と半角スペースを入力し、フォルダ内の`install.sh`をウインドウにドラッグしてReturnを押します。詳しい手順は同梱の**Read Me First.html**に5言語で書かれています。
+
+Appleの公証を受けていないため、macOSがブロックします。スクリプトがそのことを説明し、解除する前に確認します。
+
+**ソースからビルドする場合：**
 
 ```bash
 git clone https://github.com/leeyc09/finder-mate.git
 cd finder-mate
+./install.sh
+```
 
+`install.sh`は、まずこのMacを確認して足りないものを知らせ、アプリをビルドし、テストしてからインストールします。セキュリティ設定は変更しません。`/Library/ScriptingAdditions`にインストールするものがある場合は、macOSがパスワードを求めます。確認だけなら`./install.sh --check`を実行してください。
+
+<details>
+<summary>手動でインストール</summary>
+
+```bash
 ./build.sh                  # アプリ
 ./inside/build.sh           # Finderに入る部分
 ./inside/build.sh payload   # テストに通ればホームフォルダにインストール
@@ -116,7 +132,9 @@ ditto "build/Finder Mate.app" ~/Applications/"Finder Mate.app"
 open ~/Applications/"Finder Mate.app"
 ```
 
-`payload`の段階では、偽のFinderウインドウがいくつか一時的に表示されます。安全確認のテストなので、終わるまでお待ちください。
+</details>
+
+テスト中は、偽のFinderウインドウがいくつか一時的に表示されます。安全確認のテストなので、終わるまでお待ちください。
 
 TotalFinderを使っている場合は、先に終了し、ログイン項目からも外してください。起動している間、Finder MateはFinderに入らずに待機します。
 
@@ -151,7 +169,13 @@ Finderが1分以内に2回終了すると、Finder Mateは自動的に停止し�
 
 ## アップデート
 
-`git pull`で新しいソースを取得し、[ビルドとインストール](#2-ビルドとインストール)をもう一度行ってから、アプリを終了して開き直します。新しいコードを使うには、Finderの再起動も必要です。
+ダウンロード版の場合は、新しいバージョンを入手して同じ方法で`install.sh`を実行します。ソースからビルドした場合は、`finder-mate`フォルダで実行します。
+
+```bash
+git pull && ./install.sh
+```
+
+新しいバージョンをビルドしてインストールし、Finderもすぐに切り替わります。Finderの再起動が必要な場合は、スクリプトが知らせます。
 
 ## 削除する
 

@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="96" alt="">
+
 # Finder Mate
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文** · [Español](README.es.md)
@@ -22,7 +24,7 @@ Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标
 
 - **必须关闭 Mac 的安全功能。** Finder Mate 需要把代码放进 Finder，因此要关闭系统完整性保护（SIP）和库验证。这会**降低整台 Mac 的安全性**，而不只是 Finder。如果不清楚这意味着什么，最好不要安装。
 - 不建议在工作用 Mac 或存有重要数据的 Mac 上使用。
-- 这是个人制作的早期版本（0.2.1），只在一台 Mac 上测试过。不提供任何担保，请先备份。
+- 这是个人制作的早期版本（0.3），只在一台 Mac 上测试过。不提供任何担保，请先备份。
 
 ## 系统要求
 
@@ -31,7 +33,7 @@ Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标
 | Mac | Apple 芯片（不支持 Intel） |
 | macOS | **仅在 27.2 上测试过** |
 | Finder | 版本 `1865.1.20`。其他版本不会载入 Finder |
-| 开发工具 | Xcode 和 `Apple Development` 证书 |
+| 开发工具 | 仅自行构建时需要：Xcode 和 `Apple Development` 证书 |
 
 查看 Finder 版本：
 
@@ -39,7 +41,7 @@ Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标
 defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
 ```
 
-在 Xcode 的 **Settings → Accounts** 中添加 Apple 账户，然后选择 **Manage Certificates… → + → Apple Development** 来创建证书。载入 Finder 的代码必须由同一开发者签名，所以这里介绍自行构建的方法，而不是提供现成的 App。
+自行构建需要证书。在 Xcode 的 **Settings → Accounts** 中添加 Apple 账户，然后选择 **Manage Certificates… → + → Apple Development**。使用下载版则不需要 Xcode 和证书。
 
 ## 功能
 
@@ -97,12 +99,26 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
    ```
    如果已经在使用 `boot-args`，请先用 `nvram boot-args` 查看。上面的命令会覆盖原有的值。
 
-### 2. 构建并安装
+### 2. 安装 App
+
+**下载（无需 Xcode）。** 从[最新版本](https://github.com/leeyc09/finder-mate/releases/latest)下载 `FinderMate-<版本>.zip` 并解压。在终端中输入 `bash` 和一个空格，把文件夹中的 `install.sh` 拖到窗口中，然后按 Return。随附的 **Read Me First.html** 以五种语言说明了详细步骤。
+
+下载版未经 Apple 公证，因此会被 macOS 阻止。安装脚本会说明这一点，并在解除阻止前先询问。
+
+**或从源代码构建：**
 
 ```bash
 git clone https://github.com/leeyc09/finder-mate.git
 cd finder-mate
+./install.sh
+```
 
+`install.sh` 会先检查这台 Mac 并指出缺少的条件，然后构建、测试并安装 App。它不会更改安全设置。如果需要向 `/Library/ScriptingAdditions` 安装内容，macOS 会要求输入密码。只想检查时，请运行 `./install.sh --check`。
+
+<details>
+<summary>手动安装</summary>
+
+```bash
 ./build.sh                  # App
 ./inside/build.sh           # 载入 Finder 的部分
 ./inside/build.sh payload   # 测试通过后安装到个人文件夹
@@ -116,7 +132,9 @@ ditto "build/Finder Mate.app" ~/Applications/"Finder Mate.app"
 open ~/Applications/"Finder Mate.app"
 ```
 
-在 `payload` 步骤中，会短暂出现几个模拟的 Finder 窗口。这是安全测试，请等它结束。
+</details>
+
+测试过程中，会短暂出现几个模拟的 Finder 窗口。这是安全测试，请等它结束。
 
 如果正在使用 TotalFinder，请先退出，并将它从登录项中移除。TotalFinder 运行时，Finder Mate 会等待，不会载入 Finder。
 
@@ -151,7 +169,13 @@ App 只在检查更新时连接互联网。每天一次以及每次启动时，�
 
 ## 更新
 
-用 `git pull` 获取新的源代码，重新执行[构建并安装](#2-构建并安装)，然后退出并重新打开 App。Finder 也需要重新启动才会使用新代码。
+如果使用下载版，请下载新版本并以同样方式运行 `install.sh`。如果是从源代码构建的，请在 `finder-mate` 文件夹中运行：
+
+```bash
+git pull && ./install.sh
+```
+
+它会构建并安装新版本，Finder 也会立即切换。如果需要重新启动 Finder，脚本会提示。
 
 ## 移除
 

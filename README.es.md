@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="96" alt="">
+
 # Finder Mate
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · **Español**
@@ -22,7 +24,7 @@ No contiene código, imágenes ni funciones de licencia de TotalFinder. Es un pr
 
 - **Hay que desactivar funciones de seguridad del Mac.** Finder Mate introduce código en Finder, y para ello la protección de integridad del sistema (SIP) y la validación de bibliotecas deben estar desactivadas. Esto **reduce la seguridad de todo el Mac**, no solo de Finder. Si no tienes claro qué significa, es mejor no instalarlo.
 - No se recomienda en un Mac de trabajo ni en uno con datos importantes.
-- Es una versión temprana (0.2.1), hecha por una persona y probada en un solo Mac. No tiene garantía, así que haz antes una copia de seguridad.
+- Es una versión temprana (0.3), hecha por una persona y probada en un solo Mac. No tiene garantía, así que haz antes una copia de seguridad.
 
 ## Requisitos
 
@@ -31,7 +33,7 @@ No contiene código, imágenes ni funciones de licencia de TotalFinder. Es un pr
 | Mac | Chip de Apple (Intel no es compatible) |
 | macOS | **Probado solo en 27.2** |
 | Finder | Versión `1865.1.20`. Con cualquier otra no se carga en Finder |
-| Herramientas | Xcode y un certificado `Apple Development` |
+| Herramientas | Solo para compilarlo tú: Xcode y un certificado `Apple Development` |
 
 Para ver tu versión de Finder:
 
@@ -39,7 +41,7 @@ Para ver tu versión de Finder:
 defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
 ```
 
-Para crear el certificado, añade tu cuenta de Apple en Xcode, en **Settings → Accounts**, y elige **Manage Certificates… → + → Apple Development**. El código que entra en Finder solo se acepta si lo firma el mismo desarrollador; por eso se compila en tu Mac en lugar de descargar una app terminada.
+Para compilarlo necesitas un certificado. Añade tu cuenta de Apple en Xcode, en **Settings → Accounts**, y elige **Manage Certificates… → + → Apple Development**. La versión descargable no necesita ni Xcode ni certificado.
 
 ## Funciones
 
@@ -97,12 +99,26 @@ El Mac de pruebas tiene los tres ajustes siguientes. No he comprobado si bastar�
    ```
    Si ya usas `boot-args`, compruébalo antes con `nvram boot-args`. El comando anterior sobrescribe los valores existentes.
 
-### 2. Compilar e instalar
+### 2. Instalar
+
+**Descarga (sin Xcode).** Obtén `FinderMate-<versión>.zip` en la [última versión](https://github.com/leeyc09/finder-mate/releases/latest) y ábrelo. En Terminal, escribe `bash` y un espacio, arrastra `install.sh` desde la carpeta a la ventana y pulsa Intro. **Read Me First.html** explica los pasos en cinco idiomas.
+
+La descarga no está notarizada por Apple, así que macOS la bloquea. El instalador lo explica y pregunta antes de quitar el bloqueo.
+
+**O compílalo desde el código fuente:**
 
 ```bash
 git clone https://github.com/leeyc09/finder-mate.git
 cd finder-mate
+./install.sh
+```
 
+`install.sh` comprueba primero este Mac y te dice qué falta. Después compila la app, la prueba y la instala. No cambia los ajustes de seguridad. macOS pide la contraseña cuando hay que instalar algo en `/Library/ScriptingAdditions`. Para hacer solo las comprobaciones, usa `./install.sh --check`.
+
+<details>
+<summary>Instalar a mano</summary>
+
+```bash
 ./build.sh                  # la app
 ./inside/build.sh           # la parte que entra en Finder
 ./inside/build.sh payload   # la prueba y, si pasa, la instala en tu carpeta de usuario
@@ -116,7 +132,9 @@ ditto "build/Finder Mate.app" ~/Applications/"Finder Mate.app"
 open ~/Applications/"Finder Mate.app"
 ```
 
-Durante el paso `payload` aparecen un momento varias ventanas de Finder simuladas. Es una prueba de seguridad; deja que termine.
+</details>
+
+Durante la prueba aparecen un momento varias ventanas de Finder simuladas. Es una prueba de seguridad; deja que termine.
 
 Si usas TotalFinder, ciérralo antes y quítalo de los ítems de inicio. Mientras esté abierto, Finder Mate espera y no entra en Finder.
 
@@ -151,7 +169,13 @@ Si Finder se cierra dos veces en un minuto, Finder Mate se detiene por sí solo.
 
 ## Actualizar
 
-Descarga el código nuevo con `git pull`, repite [Compilar e instalar](#2-compilar-e-instalar) y cierra y vuelve a abrir la app. También hay que reiniciar Finder para que use el código nuevo.
+Si usaste la descarga, obtén la versión nueva y ejecuta su `install.sh` de la misma forma. Si lo compilaste, ejecuta esto en la carpeta `finder-mate`:
+
+```bash
+git pull && ./install.sh
+```
+
+Compila e instala la versión nueva, y Finder cambia a ella al instante. El script avisa si hay que reiniciar Finder.
 
 ## Desinstalar
 

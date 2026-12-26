@@ -9,9 +9,13 @@ static NSBundle *me(void) { return [NSBundle bundleWithIdentifier:@"local.finder
 static NSString *folder(void) { return [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/Finder Mate/inside"]; }
 
 static BOOL trusted(NSURL *u) {
+#ifdef FM_LEAF      // the ready-made version: signed with a certificate of its own, which has no team, so it must be exactly that one
+    NSString *rule = @"identifier \"local.findermate.payload\" and certificate leaf = H\"" FM_LEAF "\"";
+#else
     NSString *team = [me() objectForInfoDictionaryKey:@"FMTeam"];
     if (!team.length) return NO;
     NSString *rule = [NSString stringWithFormat:@"anchor apple generic and identifier \"local.findermate.payload\" and certificate leaf[subject.OU] = \"%@\"", team];
+#endif
     SecStaticCodeRef code = NULL; SecRequirementRef req = NULL; BOOL ok = NO;
     if (!SecStaticCodeCreateWithPath((__bridge CFURLRef)u, kSecCSDefaultFlags, &code) && !SecRequirementCreateWithString((__bridge CFStringRef)rule, kSecCSDefaultFlags, &req))
         ok = SecStaticCodeCheckValidity(code, kSecCSCheckAllArchitectures | kSecCSStrictValidate, req) == errSecSuccess;

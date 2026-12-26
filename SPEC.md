@@ -1,4 +1,4 @@
-# Finder Mate 0.2.1: 동작 명세
+# Finder Mate 0.3: 동작 명세
 
 Finder Mate가 하는 일과 만드는 동안 알게 된 점을 정리한 개발 기록이다.
 
@@ -57,6 +57,12 @@ Finder Mate가 하는 일과 만드는 동안 알게 된 점을 정리한 개발
 - `Sources/Updates.swift`: 켤 때와 하루에 한 번 GitHub의 최신 릴리스 태그(`v0.2` 꼴)를 읽어 `CFBundleShortVersionString`과 비교한다. 릴리스가 없으면(404) 최신으로 본다.
 - 알림은 버전마다 한 번. 권한은 새 버전을 처음 찾았을 때 묻는다. 권한이 없어도 메뉴와 설정에는 나온다. 내려받거나 설치하지 않는다.
 - 새 버전을 낼 때: `build.sh`의 버전을 올리고, 같은 번호로 릴리스를 만든다. 시험용 주소는 환경 변수 `FINDERMATE_UPDATES`로 준다.
+
+## 설치 스크립트와 아이콘
+- `install.sh`: Mac을 확인하고 빌드, 시험, 설치한다. 보안 설정은 바꾸지 않고 안내만 한다. 로더의 CDHash가 같으면 다시 설치하지 않아 암호를 묻지 않는다. 화면 문구는 한국어와 영어.
+- `release.sh`: 내려받는 zip을 만든다. 이름이 "Finder Mate"뿐인 자체 서명 인증서를 쓰고, 이때 로더(`FM_LEAF`)는 그 인증서로 서명한 것만 받아들인다. 덧서명하면 옛 서명의 이름이 파일에 남으므로 먼저 떼어내고, 끝에 개인정보가 없는지 검사한다.
+- Visor 창은 `restorable = NO`. 아니면 Finder를 다시 켤 때 일반 창으로 되살아난다.
+- `icon/Icon.swift`를 실행하면 `icon/FinderMate.icns`와 `docs/icon.png`를 다시 그린다.
 
 ## 소개 사이트
 - `docs/index.html` 하나로 된 GitHub Pages. 문구는 파일 안의 `CONTENT`에 언어별로 있다. 바깥 라이브러리를 쓰지 않는다.

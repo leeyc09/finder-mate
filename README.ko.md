@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="96" alt="">
+
 # Finder Mate
 
 [English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md)
@@ -22,7 +24,7 @@ TotalFinder의 코드, 이미지, 라이선스 기능은 들어 있지 않습니
 
 - **Mac의 보안 기능을 꺼야 합니다.** Finder 안에 코드를 넣는 방식이라 시스템 무결성 보호(SIP)와 라이브러리 검증을 끈 상태가 필요합니다. 이 설정은 Finder뿐 아니라 **Mac 전체의 보안을 낮춥니다.** 무슨 뜻인지 잘 모르겠다면 설치하지 않는 것이 좋습니다.
 - 회사 Mac이나 중요한 자료가 있는 Mac에는 권하지 않습니다.
-- 개인이 만든 초기 버전(0.2.1)이고, 시험한 Mac은 한 대입니다. 문제가 생겨도 책임질 수 없으니 먼저 백업해 주세요.
+- 개인이 만든 초기 버전(0.3)이고, 시험한 Mac은 한 대입니다. 문제가 생겨도 책임질 수 없으니 먼저 백업해 주세요.
 
 ## 필요한 환경
 
@@ -31,7 +33,7 @@ TotalFinder의 코드, 이미지, 라이선스 기능은 들어 있지 않습니
 | Mac | Apple Silicon (Intel은 지원하지 않음) |
 | macOS | **27.2에서만 시험함** |
 | Finder | 버전 `1865.1.20`. 다른 버전이면 Finder에 들어가지 않고 멈춤 |
-| 개발 도구 | Xcode와 `Apple Development` 인증서 |
+| 개발 도구 | 직접 빌드할 때만 필요: Xcode와 `Apple Development` 인증서 |
 
 Finder 버전은 이렇게 확인합니다.
 
@@ -39,7 +41,7 @@ Finder 버전은 이렇게 확인합니다.
 defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
 ```
 
-인증서는 Xcode의 **Settings → Accounts**에서 Apple 계정을 추가하고 **Manage Certificates… → + → Apple Development**로 만듭니다. Finder에 들어가는 코드는 같은 개발자가 서명한 것만 받아들이기 때문에, 완성된 앱 대신 직접 빌드하는 방법을 안내합니다.
+직접 빌드하려면 인증서가 필요합니다. Xcode의 **Settings → Accounts**에서 Apple 계정을 추가하고 **Manage Certificates… → + → Apple Development**로 만듭니다. 내려받아 설치할 때는 Xcode와 인증서가 필요 없습니다.
 
 ## 기능
 
@@ -97,12 +99,26 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
    ```
    `boot-args`를 이미 쓰고 있다면 `nvram boot-args`로 먼저 확인하세요. 위 명령은 기존 값을 덮어씁니다.
 
-### 2. 빌드하고 설치하기
+### 2. 설치하기
+
+**내려받기 (Xcode 필요 없음).** [최신 릴리스](https://github.com/leeyc09/finder-mate/releases/latest)에서 `FinderMate-<버전>.zip`을 받아 풉니다. 터미널에 `bash`와 빈칸 하나를 입력하고, 폴더 안의 `install.sh`를 터미널 창으로 끌어다 놓은 뒤 Return을 누릅니다. 자세한 순서는 함께 든 **Read Me First.html**에 5개 언어로 있습니다.
+
+Apple의 공증을 받지 않은 파일이라 macOS가 막습니다. 설치 스크립트가 이를 설명하고, 차단을 풀기 전에 먼저 물어봅니다.
+
+**소스에서 빌드하기:**
 
 ```bash
 git clone https://github.com/leeyc09/finder-mate.git
 cd finder-mate
+./install.sh
+```
 
+`install.sh`는 먼저 이 Mac을 확인해 빠진 것을 알려 주고, 앱을 빌드하고 시험한 뒤 설치합니다. 보안 설정은 바꾸지 않습니다. `/Library/ScriptingAdditions`에 설치할 것이 있으면 macOS가 암호를 물어봅니다. 확인만 하려면 `./install.sh --check`를 실행하세요.
+
+<details>
+<summary>직접 설치하기</summary>
+
+```bash
 ./build.sh                  # 앱
 ./inside/build.sh           # Finder에 넣는 부분
 ./inside/build.sh payload   # 시험을 통과하면 사용자 폴더에 설치
@@ -116,7 +132,9 @@ ditto "build/Finder Mate.app" ~/Applications/"Finder Mate.app"
 open ~/Applications/"Finder Mate.app"
 ```
 
-`payload` 단계에서는 가짜 Finder 창이 잠깐 여러 개 뜹니다. 안전 시험이니 끝날 때까지 두면 됩니다.
+</details>
+
+시험하는 동안 가짜 Finder 창이 잠깐 여러 개 뜹니다. 안전 시험이니 끝날 때까지 두면 됩니다.
 
 TotalFinder를 쓰고 있다면 먼저 종료하고 로그인 항목에서도 빼 주세요. 켜져 있으면 Finder Mate는 Finder에 들어가지 않고 기다립니다.
 
@@ -151,7 +169,13 @@ Finder가 1분 안에 두 번 꺼지면 Finder Mate는 스스로 멈춥니다.
 
 ## 업데이트하기
 
-`git pull`로 새 소스를 받은 뒤 [빌드하고 설치하기](#2-빌드하고-설치하기)를 다시 하고, 앱을 종료했다가 여세요. Finder도 다시 켜야 새 코드가 들어갑니다.
+내려받아 설치했다면 새 버전을 받아 같은 방법으로 `install.sh`를 실행합니다. 소스에서 빌드했다면 `finder-mate` 폴더에서 실행합니다.
+
+```bash
+git pull && ./install.sh
+```
+
+새 버전을 빌드해 설치하고, Finder도 바로 새 버전으로 바뀝니다. Finder를 다시 켜야 할 때는 스크립트가 알려 줍니다.
 
 ## 지우는 방법
 

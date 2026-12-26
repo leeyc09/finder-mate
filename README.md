@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="96" alt="">
+
 # Finder Mate
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md)
@@ -22,7 +24,7 @@ It contains no code, images or licensing features from TotalFinder. This is a pe
 
 - **You have to turn off security features of your Mac.** Finder Mate puts code into Finder, which requires System Integrity Protection (SIP) and library validation to be off. This **lowers the security of the whole Mac**, not only of Finder. If you are not sure what that means, it is better not to install it.
 - Do not use it on a work Mac or on a Mac with important data.
-- This is an early version (0.2.1) by one person, tested on one Mac. It comes with no warranty, so back up first.
+- This is an early version (0.3) by one person, tested on one Mac. It comes with no warranty, so back up first.
 
 ## Requirements
 
@@ -31,7 +33,7 @@ It contains no code, images or licensing features from TotalFinder. This is a pe
 | Mac | Apple silicon (Intel is not supported) |
 | macOS | **Tested on 27.2 only** |
 | Finder | Version `1865.1.20`. With any other version it stays out of Finder |
-| Developer tools | Xcode and an `Apple Development` certificate |
+| Developer tools | Only to build it yourself: Xcode and an `Apple Development` certificate |
 
 To see your Finder version:
 
@@ -39,7 +41,7 @@ To see your Finder version:
 defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
 ```
 
-To make the certificate, add your Apple account in Xcode under **Settings → Accounts**, then choose **Manage Certificates… → + → Apple Development**. The code that goes into Finder is accepted only when it is signed by the same developer, which is why you build it yourself instead of downloading a finished app.
+To build it yourself, you need a certificate. Add your Apple account in Xcode under **Settings → Accounts**, then choose **Manage Certificates… → + → Apple Development**. The download needs neither Xcode nor a certificate.
 
 ## Features
 
@@ -97,12 +99,26 @@ The Mac I tested on has the three settings below. I have not checked whether som
    ```
    If you already use `boot-args`, check them first with `nvram boot-args`. The command above overwrites them.
 
-### 2. Build and install
+### 2. Install
+
+**Download (no Xcode needed).** Get `FinderMate-<version>.zip` from the [latest release](https://github.com/leeyc09/finder-mate/releases/latest) and open it. In Terminal, type `bash` and a space, drag `install.sh` from the folder onto the window, and press Return. **Read Me First.html** has the steps in five languages.
+
+The download is not notarized by Apple, so macOS blocks it. The installer explains this and asks before it removes the block.
+
+**Or build it from source:**
 
 ```bash
 git clone https://github.com/leeyc09/finder-mate.git
 cd finder-mate
+./install.sh
+```
 
+`install.sh` checks this Mac first and tells you what is missing. It then builds the app, tests it, and installs it. It never changes the security settings. macOS asks for your password when the part in `/Library/ScriptingAdditions` has to be installed. To run only the checks, use `./install.sh --check`.
+
+<details>
+<summary>Install by hand</summary>
+
+```bash
 ./build.sh                  # the app
 ./inside/build.sh           # the part that goes into Finder
 ./inside/build.sh payload   # tests it, then installs it in your home folder
@@ -116,7 +132,9 @@ ditto "build/Finder Mate.app" ~/Applications/"Finder Mate.app"
 open ~/Applications/"Finder Mate.app"
 ```
 
-During the `payload` step, several fake Finder windows appear for a moment. This is a safety test, so let it finish.
+</details>
+
+During the test, several fake Finder windows appear for a moment. This is a safety test, so let it finish.
 
 If you use TotalFinder, quit it and remove it from your login items first. While it is running, Finder Mate waits and stays out of Finder.
 
@@ -151,7 +169,13 @@ If Finder quits twice within a minute, Finder Mate stops by itself.
 
 ## Updating
 
-Get the new source with `git pull`, repeat [Build and install](#2-build-and-install), then quit and reopen the app. Finder must be restarted too before it uses the new code.
+If you used the download, get the new version and run its `install.sh` the same way. If you built it from source, run this in the `finder-mate` folder:
+
+```bash
+git pull && ./install.sh
+```
+
+It builds and installs the new version, and Finder switches to it at once. The script tells you if Finder has to be restarted.
 
 ## Removing it
 
