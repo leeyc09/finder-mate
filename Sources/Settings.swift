@@ -11,7 +11,7 @@ enum Setting {
         "tabHere": true, "reopen": true, "numbers": false, "restore": true, "narrow": false,
         "labels": true, "strength": 38.0, "sidebar": true,
         "visorHeight": 45.0, "visorSlide": true, "visorAway": false, "visorEsc": false,
-        "language": "", "updates": true, "visorKey": kVK_ANSI_Grave, "visorMods": controlKey | optionKey,
+        "language": "", "updates": true, "visorKey": kVK_ANSI_V, "visorMods": controlKey | optionKey,
     ]
     /// These are for the part inside Finder.
     static let insideKeys = ["dual", "context", "dock", "tabHere", "reopen", "numbers", "restore", "narrow", "labels", "strength", "sidebar", "visorHeight", "visorSlide", "visorAway", "visorEsc"]
@@ -37,14 +37,14 @@ func shortcutName(_ key: Int, _ mods: Int) -> String {
 
 /// Press it, then the keys wanted.
 struct ShortcutField: View {
-    @AppStorage("visorKey") var key = kVK_ANSI_Grave
+    @AppStorage("visorKey") var key = kVK_ANSI_V
     @AppStorage("visorMods") var mods = controlKey | optionKey
     @State private var monitor: Any?
     let listening: (Bool) -> Void
     var body: some View {
         HStack {
             Button(monitor == nil ? shortcutName(key, mods) : tr("shortcut.press")) { monitor == nil ? listen() : stop() }.frame(minWidth: 150)
-            if key != kVK_ANSI_Grave || mods != controlKey | optionKey { Button(tr("shortcut.reset")) { stop(); key = kVK_ANSI_Grave; mods = controlKey | optionKey; listening(false) } }
+            if key != kVK_ANSI_V || mods != controlKey | optionKey { Button(tr("shortcut.reset")) { stop(); key = kVK_ANSI_V; mods = controlKey | optionKey; listening(false) } }
         }.onDisappear(perform: stop)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in stop() }      // or the shortcut would stay off
     }

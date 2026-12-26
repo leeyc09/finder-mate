@@ -10,7 +10,7 @@ cat > "$A/Info.plist" <<'P'
 <key>CFBundleName</key><string>Finder Mate</string>
 <key>CFBundleExecutable</key><string>FinderMate</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.2</string>
+<key>CFBundleShortVersionString</key><string>0.2.1</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>NSAppleEventsUsageDescription</key><string>Used to read the paths of selected files and to add features to Finder.</string>

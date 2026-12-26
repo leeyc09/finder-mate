@@ -22,7 +22,7 @@ No contiene código, imágenes ni funciones de licencia de TotalFinder. Es un pr
 
 - **Hay que desactivar funciones de seguridad del Mac.** Finder Mate introduce código en Finder, y para ello la protección de integridad del sistema (SIP) y la validación de bibliotecas deben estar desactivadas. Esto **reduce la seguridad de todo el Mac**, no solo de Finder. Si no tienes claro qué significa, es mejor no instalarlo.
 - No se recomienda en un Mac de trabajo ni en uno con datos importantes.
-- Es una versión temprana (0.2), hecha por una persona y probada en un solo Mac. No tiene garantía, así que haz antes una copia de seguridad.
+- Es una versión temprana (0.2.1), hecha por una persona y probada en un solo Mac. No tiene garantía, así que haz antes una copia de seguridad.
 
 ## Requisitos
 
@@ -56,7 +56,7 @@ Para crear el certificado, añade tu cuenta de Apple en Xcode, en **Settings →
 | Copiar ruta | Clic derecho → Copiar ruta. Ruta, URL, HFS, Windows o nombre |
 | Etiquetas de color | Colorea los nombres de archivo según su etiqueta |
 | Barra lateral en color | Muestra iconos de carpeta reales en lugar de símbolos |
-| Visor | <kbd>⌃⌥&#96;</kbd>. Finder sube desde la parte inferior de la pantalla, desde cualquier app |
+| Visor | <kbd>⌃⌥V</kbd>. Finder sube desde la parte inferior de la pantalla, desde cualquier app |
 | Barra de progreso en el Dock | Muestra el progreso de copia en el icono de Finder |
 | Aviso de actualizaciones | Comprueba una vez al día y te avisa si hay una versión nueva. La instalas tú |
 

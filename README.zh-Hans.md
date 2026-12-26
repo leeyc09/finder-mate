@@ -22,7 +22,7 @@ Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标
 
 - **必须关闭 Mac 的安全功能。** Finder Mate 需要把代码放进 Finder，因此要关闭系统完整性保护（SIP）和库验证。这会**降低整台 Mac 的安全性**，而不只是 Finder。如果不清楚这意味着什么，最好不要安装。
 - 不建议在工作用 Mac 或存有重要数据的 Mac 上使用。
-- 这是个人制作的早期版本（0.2），只在一台 Mac 上测试过。不提供任何担保，请先备份。
+- 这是个人制作的早期版本（0.2.1），只在一台 Mac 上测试过。不提供任何担保，请先备份。
 
 ## 系统要求
 
@@ -56,7 +56,7 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 | 拷贝路径 | 右键 → 拷贝路径。路径、URL、HFS、Windows 或名称 |
 | 彩色标签 | 用标签颜色填充文件名 |
 | 彩色边栏 | 用真正的文件夹图标代替边栏符号 |
-| Visor | <kbd>⌃⌥&#96;</kbd>。在任何 App 中，Finder 都会从屏幕底部滑出 |
+| Visor | <kbd>⌃⌥V</kbd>。在任何 App 中，Finder 都会从屏幕底部滑出 |
 | 程序坞进度条 | 在程序坞的 Finder 图标上显示拷贝进度 |
 | 更新提醒 | 每天检查一次，有新版本时提醒。安装需自行完成 |
 

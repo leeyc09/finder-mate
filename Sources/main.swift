@@ -46,7 +46,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
     func pauseVisorKey(_ on: Bool) { visorKey(!on && store.bool(forKey: "visor")) }
-    /// Works in any app. Usually ⌃⌥`: ⌥` alone types a backtick on Korean keyboards.
+    /// Works in any app. Usually ⌃⌥V. Up to 0.2 it was ⌃⌥`.
     private var hotKey: EventHotKeyRef?, handler: EventHandlerRef?
     private func visorKey(_ on: Bool) {
         if let k = hotKey { UnregisterEventHotKey(k); hotKey = nil }
