@@ -14,12 +14,18 @@ final class Inside {
     /// Files were cut, and the clipboard's count is now this: the menu inside Finder offers to move them. -1 when no longer.
     func live(_ n: Int) { send("local.findermate.payload", "live:\(n)") }
     var state: String {
-        if isIn { return "작동 중" }
-        if !isWanted { return "꺼짐" }
-        if Finder.totalFinderOn { return "TotalFinder가 켜져 있어 쉬는 중" }
-        if !isInstalled { return "Finder에 넣는 부분이 설치되지 않음" }
-        return note.isEmpty ? "Finder를 기다리는 중" : note
+        if isIn { return tr("status.on") }
+        if !isWanted { return tr("status.off") }
+        if Finder.totalFinderOn { return tr("status.totalfinder") }
+        if !isInstalled { return tr("status.missing") }
+        if note.isEmpty { return tr("status.waiting") }
+        if note == Inside.crashed { return tr("status.crashed") }
+        if note.hasPrefix("refused: not tested") { return tr("status.untested", note.split(separator: " ").last.map(String.init) ?? "") }
+        if note == "refused: signature" { return tr("status.signature") }
+        if note == "failed: no permission" { return tr("status.permission") }
+        return note
     }
+    private static let crashed = "stopped: Finder went twice"
 
     func start() {
         center.addObserver(forName: .init("local.findermate.ask"), object: nil, queue: .main) { [weak self] n in if let s = n.object as? String { self?.onAsk(s) } }
@@ -38,7 +44,7 @@ final class Inside {
     private func finderWent() {
         if let e = entered, Date().timeIntervalSince(e) < 60 { falls += 1 } else { falls = 0 }
         isIn = false; entered = nil
-        if falls >= 2 { note = "Finder가 두 번 꺼져서 멈춤" }
+        if falls >= 2 { note = Inside.crashed }
     }
     func visor() { send("local.findermate.payload", "visor") }
     func dual() { send("local.findermate.payload", "dual") }

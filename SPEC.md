@@ -1,4 +1,4 @@
-# Finder Mate 0.1: 동작 명세
+# Finder Mate 0.2: 동작 명세
 
 Finder Mate가 하는 일과 만드는 동안 알게 된 점을 정리한 개발 기록이다.
 
@@ -46,3 +46,22 @@ Finder Mate가 하는 일과 만드는 동안 알게 된 점을 정리한 개발
 - Finder는 메뉴가 열린다는 알림(`NSMenuDidBeginTracking`)을 보낸 뒤 메뉴를 비우고 다시 채운다. 그래서 항목은 다음 런루프에서 넣는다.
 - 복사는 Finder의 "복사" 항목을 실행해 클릭한 파일에 적용되게 하고, 결과는 `local.findermate.ask`로 바깥 앱에 알린다.
 - 폴더 읽기와 이동은 Finder가 자기 자신에게 보내는 AppleEvent로 한다. 권한이 필요 없다.
+
+## 탭 되살리기
+- 창, 탭, 고른 탭, 창 위치를 바뀐 뒤 1.5초쯤에 `~/Library/Application Support/Finder Mate/tabs.json`에 쓴다. Visor는 뺀다. 설정을 끄면 파일을 지운다.
+- Finder가 켜진 지 2분 안이고 파일을 쓴 프로세스가 지금과 다를 때만 연다. 새 버전으로 바꿔 끼울 때는 열지 않는다.
+- Finder가 스스로 되살린 창은 폴더를 비교해 그대로 쓰고, 빠진 탭만 더한다. 없어진 폴더는 건너뛴다.
+- 켜진 시각은 `sysctl`로 읽는다. launchd가 켠 Finder는 `NSRunningApplication.launchDate`가 비어 있다.
+
+## 업데이트 확인
+- `Sources/Updates.swift`: 켤 때와 하루에 한 번 GitHub의 최신 릴리스 태그(`v0.2` 꼴)를 읽어 `CFBundleShortVersionString`과 비교한다. 릴리스가 없으면(404) 최신으로 본다.
+- 알림은 버전마다 한 번. 권한은 새 버전을 처음 찾았을 때 묻는다. 권한이 없어도 메뉴와 설정에는 나온다. 내려받거나 설치하지 않는다.
+- 새 버전을 낼 때: `build.sh`의 버전을 올리고, 같은 번호로 릴리스를 만든다. 시험용 주소는 환경 변수 `FINDERMATE_UPDATES`로 준다.
+
+## 소개 사이트
+- `docs/index.html` 하나로 된 GitHub Pages. 문구는 파일 안의 `CONTENT`에 언어별로 있다. 바깥 라이브러리를 쓰지 않는다.
+
+## 언어
+- 번역은 `lang/<언어>.lproj`에 한 벌만 있고, 빌드할 때 앱과 Finder 안에 넣는 부분에 함께 복사한다. 용어는 Finder가 쓰는 말에 맞춘다.
+- 앱이 정한 언어를 설정과 함께 `lang`으로 보내므로, 바꾸면 Finder 안쪽도 바로 바뀐다.
+- 새 언어: 폴더를 더하고 `Words.all`과 `names`, `Payload.m`의 `word`, `build.sh`의 `CFBundleLocalizations`에 넣는다. `--logictest`가 빠진 문구를 찾는다.

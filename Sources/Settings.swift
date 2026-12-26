@@ -8,15 +8,15 @@ import SwiftUI
 enum Setting {
     static let usual: [String: Any] = [
         "dual": true, "cut": true, "inside": true, "visor": true, "context": true, "dock": true,
-        "tabHere": true, "reopen": true, "numbers": false,
+        "tabHere": true, "reopen": true, "numbers": false, "restore": true, "narrow": false,
         "labels": true, "strength": 38.0, "sidebar": true,
         "visorHeight": 45.0, "visorSlide": true, "visorAway": false, "visorEsc": false,
-        "visorKey": kVK_ANSI_Grave, "visorMods": controlKey | optionKey,
+        "language": "", "updates": true, "visorKey": kVK_ANSI_Grave, "visorMods": controlKey | optionKey,
     ]
     /// These are for the part inside Finder.
-    static let insideKeys = ["dual", "context", "dock", "tabHere", "reopen", "numbers", "labels", "strength", "sidebar", "visorHeight", "visorSlide", "visorAway", "visorEsc"]
+    static let insideKeys = ["dual", "context", "dock", "tabHere", "reopen", "numbers", "restore", "narrow", "labels", "strength", "sidebar", "visorHeight", "visorSlide", "visorAway", "visorEsc"]
     static func forInside(_ d: UserDefaults) -> String {
-        let x = Dictionary(uniqueKeysWithValues: insideKeys.map { ($0, d.double(forKey: $0)) })
+        var x: [String: Any] = Dictionary(uniqueKeysWithValues: insideKeys.map { ($0, d.double(forKey: $0)) }); x["lang"] = Words.code
         return (try? JSONSerialization.data(withJSONObject: x, options: .sortedKeys)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
     }
 }
@@ -43,8 +43,8 @@ struct ShortcutField: View {
     let listening: (Bool) -> Void
     var body: some View {
         HStack {
-            Button(monitor == nil ? shortcutName(key, mods) : "새 단축키를 누르세요…") { monitor == nil ? listen() : stop() }.frame(minWidth: 150)
-            if key != kVK_ANSI_Grave || mods != controlKey | optionKey { Button("기본값") { stop(); key = kVK_ANSI_Grave; mods = controlKey | optionKey; listening(false) } }
+            Button(monitor == nil ? shortcutName(key, mods) : tr("shortcut.press")) { monitor == nil ? listen() : stop() }.frame(minWidth: 150)
+            if key != kVK_ANSI_Grave || mods != controlKey | optionKey { Button(tr("shortcut.reset")) { stop(); key = kVK_ANSI_Grave; mods = controlKey | optionKey; listening(false) } }
         }.onDisappear(perform: stop)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in stop() }      // or the shortcut would stay off
     }
@@ -72,6 +72,8 @@ struct SettingsView: View {
     @AppStorage("tabHere") var tabHere = true
     @AppStorage("reopen") var reopen = true
     @AppStorage("numbers") var numbers = false
+    @AppStorage("restore") var restore = true
+    @AppStorage("narrow") var narrow = false
     @AppStorage("labels") var labels = true
     @AppStorage("strength") var strength = 38.0
     @AppStorage("sidebar") var sidebar = true
@@ -81,6 +83,11 @@ struct SettingsView: View {
     @AppStorage("visorAway") var visorAway = false
     @AppStorage("visorEsc") var visorEsc = false
     @AppStorage("settingsTab") var tab = "general"
+    @AppStorage("language") var language = ""
+    @AppStorage("updates") var updates = true
+    @State private var asking = false
+    @State private var answer: Updates.Answer?
+    @State private var newer: String?
     @State private var login = SMAppService.mainApp.status == .enabled
     @State private var columns = Finder.fitsColumns
     @State private var state = ""
@@ -89,72 +96,97 @@ struct SettingsView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            page { general }.tabItem { Label("일반", systemImage: "gearshape") }.tag("general")
-            page { tabs }.tabItem { Label("탭", systemImage: "rectangle.topthird.inset.filled") }.tag("tabs")
+            page { general }.tabItem { Label(tr("tab.general"), systemImage: "gearshape") }.tag("general")
+            page { tabs }.tabItem { Label(tr("tab.tabs"), systemImage: "rectangle.topthird.inset.filled") }.tag("tabs")
             page { visorPage }.tabItem { Label("Visor", systemImage: "rectangle.bottomhalf.inset.filled") }.tag("visor")
-            page { looks }.tabItem { Label("보기", systemImage: "paintpalette") }.tag("looks")
+            page { looks }.tabItem { Label(tr("tab.looks"), systemImage: "paintpalette") }.tag("looks")
         }
-        .frame(width: 520, height: 430)
+        .frame(width: 560, height: 470)
+        .onChange(of: language) { DispatchQueue.main.async(execute: app.reword) }
         .onAppear(perform: look).onReceive(tick) { _ in look() }
     }
     private func page<V: View>(@ViewBuilder _ v: () -> V) -> some View { Form(content: v).formStyle(.grouped) }
-    private func look() { state = app.inside.state; trusted = AXIsProcessTrusted(); login = SMAppService.mainApp.status == .enabled }
+    private func look() { state = app.inside.state; trusted = AXIsProcessTrusted(); login = SMAppService.mainApp.status == .enabled; newer = app.updates.newer }
     private func note(_ s: String) -> some View { Text(s).font(.callout).foregroundStyle(.secondary) }
 
     @ViewBuilder private var general: some View {
         Section {
-            LabeledContent("상태") { Text(state).foregroundStyle(app.inside.isIn ? .green : .secondary) }
-            if !trusted { LabeledContent("손쉬운 사용 권한이 필요합니다") { Button("권한 켜기…") { app.openPrivacy() } } }
-            Toggle("로그인할 때 열기", isOn: Binding(get: { login }, set: { _ in app.login(); look() }))
-            Toggle("Finder 안에서 작동", isOn: $inside)
-            note("탭 막대, Visor, 색상, 오른쪽 클릭 메뉴, Dock 막대가 모두 여기에 딸려 있습니다.")
+            LabeledContent(tr("status")) { Text(state).foregroundStyle(app.inside.isIn ? .green : .secondary) }
+            if !trusted { LabeledContent(tr("ax.needed")) { Button(tr("ax.open")) { app.openPrivacy() } } }
+            Picker(tr("language"), selection: $language) {
+                Text(tr("language.system")).tag("")
+                ForEach(Words.all, id: \.self) { Text(Words.names[$0]!).tag($0) }
+            }
+            Toggle(tr("login"), isOn: Binding(get: { login }, set: { _ in app.login(); look() }))
+            Toggle(tr("inside"), isOn: $inside)
+            note(tr("inside.note"))
         }
         Section {
-            Toggle("⌘X, ⌘V로 파일 이동", isOn: $cut)
-            Toggle("오른쪽 클릭 메뉴에 잘라내기, 경로 복사 넣기", isOn: $context).disabled(!inside)
-            Toggle("복사할 때 Dock 아이콘에 진행 막대", isOn: $dock).disabled(!inside)
+            Toggle(tr("cut"), isOn: $cut)
+            Toggle(tr("context"), isOn: $context).disabled(!inside)
+            Toggle(tr("dock"), isOn: $dock).disabled(!inside)
+        }
+        Section {
+            Toggle(tr("updates"), isOn: $updates)
+            LabeledContent(tr("version", Updates.mine)) {
+                HStack {
+                    if let v = newer { Button(tr("update.get", v)) { app.updates.open() } }
+                    else {
+                        if asking { ProgressView().controlSize(.small) } else if answer == .current { Text(tr("update.none")) } else if answer == .failed { Text(tr("update.failed")) }
+                        Button(tr("update.check")) { asking = true; app.updates.ask { answer = $0; asking = false; look() } }.disabled(asking)
+                    }
+                }
+            }
         }
     }
     @ViewBuilder private var tabs: some View {
         Section {
-            Toggle("새 탭을 보고 있던 폴더로 열기", isOn: $tabHere)
-            Toggle("⇧⌘T로 닫은 탭 다시 열기", isOn: $reopen)
-            Toggle("⌘1~⌘9로 탭 바꾸기", isOn: $numbers)
-            note("켜면 ⌘1~⌘4로 보기 방식을 바꾸는 Finder 단축키 대신 탭이 바뀝니다. ⌘9는 마지막 탭입니다.")
+            Toggle(tr("tabHere"), isOn: $tabHere)
+            Toggle(tr("reopen"), isOn: $reopen)
+            Toggle(tr("restore"), isOn: $restore)
+            Toggle(tr("narrow"), isOn: $narrow)
+            Toggle(tr("numbers"), isOn: $numbers)
+            note(tr("numbers.note"))
         }.disabled(!inside)
-        Section { Toggle("⌘U로 듀얼 모드", isOn: $dual) }
+        Section { Toggle(tr("dual"), isOn: $dual) }
     }
     @ViewBuilder private var visorPage: some View {
         Section {
-            Toggle("단축키로 Visor 열기", isOn: $visor)
-            LabeledContent("단축키") { ShortcutField { app.pauseVisorKey($0) } }.disabled(!visor)
+            Toggle(tr("visor"), isOn: $visor)
+            LabeledContent(tr("shortcut")) { ShortcutField { app.pauseVisorKey($0) } }.disabled(!visor)
         }.disabled(!inside)
         Section {
-            LabeledContent("높이") { HStack { Slider(value: $visorHeight, in: 25...90, step: 5); Text("\(Int(visorHeight))%").monospacedDigit().frame(width: 44, alignment: .trailing) } }
-            Toggle("미끄러지듯 올라오기", isOn: $visorSlide)
-            Toggle("다른 앱을 누르면 내리기", isOn: $visorAway)
-            Toggle("Esc로 내리기", isOn: $visorEsc)
+            LabeledContent(tr("height")) { HStack { Slider(value: $visorHeight, in: 25...90, step: 5); Text("\(Int(visorHeight))%").monospacedDigit().frame(width: 44, alignment: .trailing) } }
+            Toggle(tr("slide"), isOn: $visorSlide)
+            Toggle(tr("away"), isOn: $visorAway)
+            Toggle(tr("esc"), isOn: $visorEsc)
         }.disabled(!inside)
     }
     @ViewBuilder private var looks: some View {
         Section {
-            Toggle("태그 색을 파일 이름에 칠하기", isOn: $labels)
-            LabeledContent("진하기") { HStack { Slider(value: $strength, in: 15...70, step: 1); Text("\(Int(strength))%").monospacedDigit().frame(width: 44, alignment: .trailing) } }.disabled(!labels)
-            Toggle("사이드바 아이콘을 컬러로", isOn: $sidebar)
+            Toggle(tr("labels"), isOn: $labels)
+            LabeledContent(tr("strength")) { HStack { Slider(value: $strength, in: 15...70, step: 1); Text("\(Int(strength))%").monospacedDigit().frame(width: 44, alignment: .trailing) } }.disabled(!labels)
+            Toggle(tr("sidebar"), isOn: $sidebar)
         }.disabled(!inside)
         Section {
-            Toggle("컬럼 보기에서 파일 이름에 맞게 너비 조절", isOn: Binding(get: { columns }, set: { Finder.fitsColumns = $0; columns = $0 }))
-            note("macOS의 기능입니다. Finder를 다시 켜면 적용됩니다.")
+            Toggle(tr("columns"), isOn: Binding(get: { columns }, set: { Finder.fitsColumns = $0; columns = $0 }))
+            note(tr("columns.note"))
         }
     }
 }
 
 final class SettingsWindow {
     private var window: NSWindow?
+    /// Another language: all anew, as tabs keep the width of their old names.
+    func reword(_ app: App) {
+        guard let w = window else { return }
+        let top = NSPoint(x: w.frame.minX, y: w.frame.maxY)
+        w.contentViewController = NSHostingController(rootView: SettingsView(app: app)); w.title = tr("title"); w.setFrameTopLeftPoint(top)
+    }
     func show(_ app: App) {
         if window == nil {
-            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(app: app)))
-            w.title = "Finder Mate 설정"; w.styleMask = [.titled, .closable, .miniaturizable]; w.isReleasedWhenClosed = false; w.center(); window = w
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 470), styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
+            w.isReleasedWhenClosed = false; window = w; reword(app); w.center()
         }
         NSApp.activate(ignoringOtherApps: true); window?.makeKeyAndOrderFront(nil)
     }

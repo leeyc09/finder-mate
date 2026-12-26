@@ -1,0 +1,193 @@
+# Finder Mate
+
+[English](README.md) · [한국어](README.ko.md) · **日本語** · [简体中文](README.zh-Hans.md) · [Español](README.es.md)
+
+macOSのFinderに**タブバー、デュアルモード、カラーラベル、Visor、カット＆ペースト、パスのコピー**を加えるアプリです。
+
+[![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
+
+**[紹介サイト](https://leeyc09.github.io/finder-mate/?lang=ja)**
+
+![タブとカラーラベル](docs/tabs.png)
+
+## 作った理由
+
+[TotalFinder](https://totalfinder.binaryage.com/)は、長年Finderを便利にしてくれたアプリです。しかし、開発元のBinaryAgeは[2021年1月に開発終了を発表し](https://blog.binaryage.com/totalfinder-totalspaces-future/)、公式サイトの対応一覧もmacOS 13で止まっています。
+
+MacをmacOS 27.2に上げたところ、TotalFinder 1.15.1はウインドウの閉じるボタンが反応しないなど、まともに使えなくなりました。そこで、よく使っていた機能をmacOS 27.2向けに一から書き直しました。
+
+TotalFinderのコード、画像、ライセンス機能は含まれていません。個人のプロジェクトで、BinaryAgeおよびAppleとは関係ありません。
+
+## ⚠️ インストール前に必ずお読みください
+
+- **Macの保護機能をオフにする必要があります。** Finderの中にコードを入れる方式のため、システム整合性保護（SIP）とライブラリ検証をオフにします。Finderだけでなく**Mac全体の安全性が下がります。** 意味がよくわからない場合は、インストールしないことをおすすめします。
+- 仕事用のMacや大切なデータのあるMacでは使わないでください。
+- 個人が作った初期バージョン（0.2）で、確認したMacは1台だけです。無保証ですので、先にバックアップを取ってください。
+
+## 必要な環境
+
+| 項目 | 条件 |
+|---|---|
+| Mac | Appleシリコン（Intelは非対応） |
+| macOS | **27.2でのみ確認** |
+| Finder | バージョン `1865.1.20`。ほかのバージョンではFinderに入りません |
+| 開発ツール | Xcodeと`Apple Development`証明書 |
+
+Finderのバージョンは次のコマンドで確認できます。
+
+```bash
+defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
+```
+
+証明書は、Xcodeの**Settings → Accounts**でAppleアカウントを追加し、**Manage Certificates… → + → Apple Development**で作ります。Finderに入るコードは同じ開発者が署名したものしか受け付けないため、完成したアプリの配布ではなく、ご自身でビルドする方法を案内しています。
+
+## 機能
+
+| 機能 | 使い方 |
+|---|---|
+| タブバー | ウインドウの上に常に表示。ドラッグで並べ替え、外に出すと新しいウインドウに |
+| 新規タブ | `⌘T`または`+`。見ているフォルダが開きます |
+| 閉じたタブを再度開く | `⇧⌘T` |
+| タブの復元 | Finderを再起動すると、開いていたウインドウとタブが戻ります |
+| 細いタブバー | 設定 → タブ（初期設定はオフ） |
+| 番号でタブを切り替え | `⌘1`〜`⌘9`（初期設定はオフ） |
+| デュアルモード | `⌘U`。2つのフォルダを並べて表示 |
+| カット＆ペースト | `⌘X`のあと`⌘V`、または右クリックメニュー |
+| パスをコピー | 右クリック → パスをコピー。パス、URL、HFS、Windows、名前 |
+| カラーラベル | ファイル名をタグの色で塗ります |
+| カラーサイドバー | サイドバーの記号を本物のフォルダアイコンに変えます |
+| Visor | <kbd>⌃⌥&#96;</kbd>。どのアプリからでも、画面の下からFinderが現れます |
+| Dockの進行状況バー | コピーの進み具合をDockのFinderアイコンに表示 |
+| アップデートのお知らせ | 1日1回確認し、新しいバージョンがあれば知らせます。インストールはご自身で |
+
+### デュアルモード
+![デュアルモード](docs/dual.png)
+
+### アイコン表示のカラーラベル
+![アイコン表示のカラーラベル](docs/icons.png)
+
+### 右クリックメニュー
+<img src="docs/menu.png" width="280" alt="右クリックメニュー">
+
+### 設定
+<img src="docs/settings-ja.png" width="520" alt="設定">
+
+メニューバーのFinder Mateアイコンから<b>設定…</b>を選ぶか、アプリをもう一度開くと表示されます。ほかの画像は韓国語のMacで撮影したものです。
+
+### 言語
+
+日本語、English、한국어、简体中文、Españolに対応しています。macOSの言語に従い、**一般 → 言語**で個別に選ぶこともできます。それ以外の言語では英語で表示されます。
+
+翻訳は`lang/*.lproj/Localizable.strings`にあります。不自然な表現があれば、Issueでお知らせください。
+
+## インストール
+
+### 1. セキュリティ設定を変える
+
+確認に使ったMacの設定は次の3つです。一部だけで足りるかどうかは確認していません。
+
+1. Macの電源を切り、電源ボタンを長押しして**オプション → 続ける**で復旧モードに入ります。**ユーティリティ → ターミナル**で実行し、再起動します。
+   ```bash
+   csrutil disable
+   ```
+2. 再起動後、ターミナルで実行し、もう一度再起動します。
+   ```bash
+   sudo defaults write /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation -bool true
+   sudo nvram boot-args=-arm64e_preview_abi
+   ```
+   すでに`boot-args`を使っている場合は、先に`nvram boot-args`で確認してください。上のコマンドは既存の値を上書きします。
+
+### 2. ビルドとインストール
+
+```bash
+git clone https://github.com/leeyc09/finder-mate.git
+cd finder-mate
+
+./build.sh                  # アプリ
+./inside/build.sh           # Finderに入る部分
+./inside/build.sh payload   # テストに通ればホームフォルダにインストール
+
+sudo mkdir -p /Library/ScriptingAdditions
+sudo ditto inside/build/FinderMate.osax /Library/ScriptingAdditions/FinderMate.osax
+sudo chown -R root:wheel /Library/ScriptingAdditions/FinderMate.osax
+
+mkdir -p ~/Applications
+ditto "build/Finder Mate.app" ~/Applications/"Finder Mate.app"
+open ~/Applications/"Finder Mate.app"
+```
+
+`payload`の段階では、偽のFinderウインドウがいくつか一時的に表示されます。安全確認のテストなので、終わるまでお待ちください。
+
+TotalFinderを使っている場合は、先に終了し、ログイン項目からも外してください。起動している間、Finder MateはFinderに入らずに待機します。
+
+### 3. 許可する
+
+| 許可 | 使いみち | 設定する場所 |
+|---|---|---|
+| **アクセシビリティ** | `⌘X`と`⌘V`を受け取ってファイルを移動 | システム設定 → プライバシーとセキュリティ → アクセシビリティ |
+| **オートメーション（Finder）** | 選択したファイルのパスを読み、Finderに機能を加える | 最初に表示される確認画面で許可 |
+| **通知**（任意） | 新しいバージョンを知らせる | 新しいバージョンが最初に見つかったときの確認画面で許可 |
+| **ログイン項目**（任意） | Macの起動時に自動で開く | Finder Mateの設定 → 一般 |
+
+「スクリプティング機能追加」のコマンドを許可するか聞かれたら、許可してください。Finderに機能を加えるために必要です。
+
+**一般**タブの状態が**動作中**になれば完了です。
+
+インターネットに接続するのは、アップデートを確認するときだけです。1日1回と起動時に、GitHubへ最新のバージョン番号を問い合わせます。**一般 → 1日1回アップデートを確認**でオフにできます。ファイルや設定の情報は送りませんが、通常の接続と同じくGitHubにはIPアドレスが見えます。
+
+タブを復元するため、開いているフォルダのパスをこのMacの`~/Library/Application Support/Finder Mate/tabs.json`にだけ保存します。**設定 → タブ**で復元をオフにすると削除されます。
+
+## 困ったときは
+
+| 症状 | 確認すること |
+|---|---|
+| 状態が**未対応のFinderバージョン** | 対応していないFinderのバージョンです。macOSのアップデート後に起こることがあります |
+| 状態が**署名が一致しないため読み込めません** | 同じ証明書で`inside/build.sh`と`inside/build.sh payload`をもう一度実行し、インストールし直します |
+| 状態が**Finderのオートメーション許可が必要です** | オートメーションの許可を確認します |
+| `⌘X`、`⌘V`が効かない | アクセシビリティの許可を確認します |
+| Finderの様子がおかしい | 設定で**Finderの中で動作**をオフにすると、すぐに元のFinderに戻ります |
+
+Finderが1分以内に2回終了すると、Finder Mateは自動的に停止します。
+
+## アップデート
+
+`git pull`で新しいソースを取得し、[ビルドとインストール](#2-ビルドとインストール)をもう一度行ってから、アプリを終了して開き直します。新しいコードを使うには、Finderの再起動も必要です。
+
+## 削除する
+
+1. 設定で**Finderの中で動作**と**ログイン時に開く**をオフにし、アプリを終了します。
+2. ファイルを削除します。
+   ```bash
+   sudo rm -rf /Library/ScriptingAdditions/FinderMate.osax
+   rm -rf ~/Applications/"Finder Mate.app" ~/Library/"Application Support"/"Finder Mate"
+   defaults delete local.findermate
+   ```
+3. セキュリティ設定を元に戻します。**ほかのアプリのためにオフにしている場合を除き、必ず戻してください。**
+   ```bash
+   sudo defaults delete /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation
+   sudo nvram -d boot-args
+   ```
+   そのあと、復旧モードのターミナルで`csrutil enable`を実行し、再起動します。
+
+## まだできないこと
+
+- ギャラリー表示のカラーラベル
+- iCloud、AirDrop、ネットワーク、ゴミ箱など、一部のサイドバーアイコンの色
+- Visorの自由なサイズと位置、Visor以外のショートカットの変更
+- 2台のディスプレイと、フルスクリーンアプリの上でのVisorは未確認
+
+しくみと開発の記録は[SPEC.md](SPEC.md)（韓国語）にあります。
+
+## 支援
+
+お役に立てたら、コーヒー1杯分の応援をいただけるとうれしいです。☕️
+
+[![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
+
+## ライセンス
+
+[GPL-3.0](LICENSE)。自由に使い、変更できます。変更したものを配布する場合は、ソースも同じライセンスで公開する必要があります。
+
+---
+
+TotalFinderはBinaryAgeの、FinderとmacOSはApple Inc.の名称または商標です。

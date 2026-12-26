@@ -4,7 +4,7 @@ import ServiceManagement
 
 final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    let input = Input(), dual = DualMode(), inside = Inside(), store = UserDefaults.standard
+    let input = Input(), dual = DualMode(), inside = Inside(), updates = Updates(), store = UserDefaults.standard
     let quiet = CommandLine.arguments.contains("--no-prompt")
 
     func applicationDidFinishLaunching(_ n: Notification) {
@@ -15,6 +15,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.image = NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "Finder Mate")
         let m = NSMenu(); m.delegate = self; m.autoenablesItems = false; item.menu = m
         input.onDual = { [self] in toggleDual() }
+        updates.start()
         load()
         if !quiet { AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary) }
         connect()
@@ -26,7 +27,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         openSettings()
         return false
     }
+    @objc func openUpdate() { updates.open() }
     @objc func openSettings() { settings.show(self) }
+    func reword() { settings.reword(self); changed() }
     /// Called for every change of any setting; does only what changed.
     private func changed() {
         let now = Setting.forInside(store) + "\(store.bool(forKey: "cut")) \(store.bool(forKey: "inside")) \(store.bool(forKey: "visor")) \(store.integer(forKey: "visorKey")) \(store.integer(forKey: "visorMods"))"
@@ -70,19 +73,20 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             i.target = self; i.state = on ? .on : .off; i.representedObject = obj; i.isEnabled = enabled; (to ?? m).addItem(i)
         }
         let ok = AXIsProcessTrusted(), tf = Finder.totalFinderOn
-        if !ok { add("손쉬운 사용 권한 켜기…", #selector(openPrivacy)); m.addItem(.separator()) }
-        if tf { add("TotalFinder 실행 중: 단축키는 TotalFinder가 처리", nil, enabled: false); m.addItem(.separator()) }
-        if !inside.note.isEmpty { add("탭 막대를 넣지 못함: " + inside.note, nil, enabled: false); m.addItem(.separator()) }
-        add(!inside.isIn && dual.isOn ? "듀얼 모드 끄기" : "듀얼 모드", #selector(toggleDual), key: "u", enabled: ok && !tf)
-        add("Visor (화면 아래 Finder)", #selector(visor), enabled: inside.isIn)
-        add("숨김 파일 보기 전환", #selector(hidden), enabled: ok)
+        if let v = updates.newer { add(tr("update.get", v), #selector(openUpdate)); m.addItem(.separator()) }
+        if !ok { add(tr("menu.ax"), #selector(openPrivacy)); m.addItem(.separator()) }
+        if tf { add(tr("menu.totalfinder"), nil, enabled: false); m.addItem(.separator()) }
+        if !inside.note.isEmpty { add(tr("menu.failed", inside.state), nil, enabled: false); m.addItem(.separator()) }
+        add(!inside.isIn && dual.isOn ? tr("menu.dual.off") : tr("menu.dual"), #selector(toggleDual), key: "u", enabled: ok && !tf)
+        add(tr("menu.visor"), #selector(visor), enabled: inside.isIn)
+        add(tr("menu.hidden"), #selector(hidden), enabled: ok)
         let sub = NSMenu(); sub.autoenablesItems = false
-        for (s, t) in zip(PathStyle.allCases, ["경로", "URL", "HFS 경로", "Windows 경로", "이름"]) { add(t, #selector(copyPath(_:)), obj: s.rawValue, enabled: ok, to: sub) }
-        let c = NSMenuItem(title: "경로 복사", action: nil, keyEquivalent: ""); c.submenu = sub; m.addItem(c)
+        for (s, t) in zip(PathStyle.allCases, ["posix", "url", "hfs", "windows", "name"].map { tr("path." + $0) }) { add(t, #selector(copyPath(_:)), obj: s.rawValue, enabled: ok, to: sub) }
+        let c = NSMenuItem(title: tr("path.copy"), action: nil, keyEquivalent: ""); c.submenu = sub; m.addItem(c)
         m.addItem(.separator())
-        add("설정…", #selector(openSettings), key: ",")
+        add(tr("menu.settings"), #selector(openSettings), key: ",")
         m.addItem(.separator())
-        add("Finder Mate 종료", #selector(NSApplication.terminate(_:)))
+        add(tr("menu.quit"), #selector(NSApplication.terminate(_:)))
         m.items.last?.target = NSApp
     }
 
@@ -130,6 +134,19 @@ func logicTest() -> Int32 {
     var c = Cut(); eq(c.isLive(3), false, "no cut"); c.mark(3); eq(c.isLive(3), true, "cut"); eq(c.isLive(4), false, "clipboard changed"); c.clear(); eq(c.isLive(3), false, "cleared")
     eq(classify(code: 32, flags: .maskCommand), .dual, "cmd U"); eq(classify(code: 7, flags: [.maskCommand, .maskShift]), .other, "shift cmd X")
     eq(classify(code: 9, flags: [.maskCommand, .maskAlternate]), .other, "opt cmd V"); eq(classify(code: 9, flags: [.maskCommand, .maskAlphaShift]), .paste, "caps lock")
+    let en = Words.table("en"); eq(en.count > 50, true, "English words")
+    for c in Words.all {
+        let t = Words.table(c); eq(Set(t.keys), Set(en.keys), "keys of \(c)"); eq(t.values.contains(""), false, "empty words of \(c)")
+        for (k, v) in en { eq(t[k]?.contains("%@"), v.contains("%@"), "place in \(k) of \(c)") }
+        eq(Bundle.main.url(forResource: "InfoPlist", withExtension: "strings", subdirectory: nil, localization: c) != nil, true, "permission text of \(c)")
+    }
+    func said(_ t: String, _ mine: String, _ s: Int = 200) -> Updates.Answer { Updates.read(Data("{\"tag_name\":\"\(t)\"}".utf8), status: s, mine: mine) }
+    eq(said("v0.2", "0.1"), .newer("0.2"), "newer"); eq(said("v0.10", "0.9"), .newer("0.10"), "ten is after nine"); eq(said("0.1.1", "0.1"), .newer("0.1.1"), "a third number")
+    eq(said("v0.1", "0.1"), .current, "same"); eq(said("v0.1.0", "0.1"), .current, "same with a nought"); eq(said("v0.1", "0.2"), .current, "older")
+    eq(said("nightly", "0.1"), .failed, "no version"); eq(said("v1..2", "0.1"), .failed, "half a version"); eq(said("v0.2", "0.1", 500), .failed, "server error"); eq(said("", "0.1", 404), .current, "no release")
+    eq(Updates.read(Data("<html>".utf8), status: 200, mine: "0.1"), .failed, "not JSON"); eq(Updates.read(nil, status: 0, mine: "0.1"), .failed, "no network"); eq(Updates.numbers(Updates.mine) != nil, true, "own version")
+    eq(Words.best(for: ["ko-KR"]), "ko", "Korean"); eq(Words.best(for: ["es-419", "en-US"]), "es", "Spanish of Latin America"); eq(Words.best(for: ["zh-Hant-TW"]), "zh-Hans", "Chinese")
+    eq(Words.best(for: ["fr-FR", "ja-JP"]), "ja", "second choice"); eq(Words.best(for: ["fr-FR"]), "en", "anybody else")
     print("\(n) checks, \(bad) failed"); return bad == 0 ? 0 : 1
 }
 

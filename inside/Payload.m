@@ -2,6 +2,7 @@
 // Finder's own window tabs do the work. This draws them above the window and hides Finder's own bar.
 // It uses public AppKit only and replaces none of Finder's methods.
 #import <Cocoa/Cocoa.h>
+#include <sys/sysctl.h>
 #include <sys/xattr.h>
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
@@ -15,12 +16,30 @@
 #define FMPair JOIN(FMPair, FM_CLASS)
 #define FMTint JOIN(FMTint, FM_CLASS)
 
-static const CGFloat kHeight = 34, kUnder = 30;     // kUnder: how far the strip reaches behind the window's round corners
+static double set(NSString *k);
+#define kHeight (set(@"narrow") ? 26.0 : 34.0)
+static const CGFloat kUnder = 30;     // kUnder: how far the strip reaches behind the window's round corners
 
 // Nothing that goes wrong here may take Finder down: every way in from AppKit passes through this.
 static NSUInteger faults;
 static void safely(void (^b)(void)) { @try { b(); } @catch (NSException *e) { faults++; NSLog(@"FinderMate: %@ %@", e.reason, e.callStackSymbols); } }
 static BOOL isBrowser(NSWindow *w) { return [w isKindOfClass:NSClassFromString(@"TBrowserWindow")]; }
+// What the settings window of the app says; until it does, these.
+static NSDictionary *settings;
+static double set(NSString *k) {
+    static NSDictionary *usual; if (!usual) usual = @{@"labels": @1, @"strength": @38, @"sidebar": @1, @"dock": @1, @"dual": @1, @"tabHere": @1, @"reopen": @1, @"numbers": @0, @"context": @1, @"visorHeight": @45, @"visorSlide": @1, @"visorAway": @0, @"visorEsc": @0, @"narrow": @0, @"restore": @1};
+    id v = settings[k] ?: usual[k]; return [v respondsToSelector:@selector(doubleValue)] ? [v doubleValue] : 0;
+}
+
+// The words, in the language that the app names; until it does, in Finder's.
+static NSString *wordsIn; static NSDictionary *words;
+static NSString *word(NSString *key) {
+    NSArray *have = @[@"en", @"ko", @"ja", @"zh-Hans", @"es"]; NSString *want = settings[@"lang"];
+    if (![have containsObject:want ?: @""]) want = [NSBundle preferredLocalizationsFromArray:have].firstObject;
+    if (![want isEqual:wordsIn]) { wordsIn = want; NSURL *u = [[NSBundle bundleForClass:NSClassFromString(@FM_NAME)] URLForResource:@"Localizable" withExtension:@"strings" subdirectory:nil localization:want]; words = u ? [NSDictionary dictionaryWithContentsOfURL:u error:nil] : nil; }
+    return words[key] ?: key;
+}
+
 static NSArray<NSWindow *> *tabsOf(NSWindow *w) { return w.tabGroup.windows.count ? w.tabGroup.windows : @[w]; }
 static void openTab(NSWindow *w);
 static BOOL holdsTabBar(NSView *v) {
@@ -60,7 +79,7 @@ static void front(NSWindow *w) {
     self.label = [NSTextField labelWithString:w.title]; self.label.lineBreakMode = NSLineBreakByTruncatingMiddle; self.label.alignment = NSTextAlignmentCenter;
     self.label.font = [NSFont systemFontOfSize:12 weight:c ? NSFontWeightMedium : NSFontWeightRegular];
     self.label.textColor = c ? NSColor.labelColor : NSColor.secondaryLabelColor; self.toolTip = w.title;
-    self.close = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"xmark" accessibilityDescription:@"탭 닫기"] target:self action:@selector(shut)];
+    self.close = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"xmark" accessibilityDescription:word(@"finder.closetab")] target:self action:@selector(shut)];
     self.close.bordered = NO; self.close.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:9 weight:NSFontWeightSemibold scale:NSImageSymbolScaleMedium];
     self.close.contentTintColor = NSColor.secondaryLabelColor; self.close.hidden = !c;
     [self addSubview:self.label]; [self addSubview:self.close];
@@ -150,8 +169,8 @@ static void front(NSWindow *w) {
     self.back = [FMBack new]; self.back.material = NSVisualEffectMaterialTitlebar; self.back.blendingMode = NSVisualEffectBlendingModeBehindWindow; self.back.state = NSVisualEffectStateActive;
     self.back.wantsLayer = YES; self.back.layer.cornerRadius = 14; self.back.layer.maskedCorners = kCALayerMinXMaxYCorner | kCALayerMaxXMaxYCorner; self.back.layer.masksToBounds = YES;
     self.panel.contentView = self.back;
-    self.plus = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"plus" accessibilityDescription:@"새 탭"] target:self action:@selector(add)];
-    self.plus.bordered = NO; self.plus.contentTintColor = NSColor.secondaryLabelColor; self.plus.toolTip = @"새 탭"; [self.back addSubview:self.plus];
+    self.plus = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"plus" accessibilityDescription:word(@"finder.newtab")] target:self action:@selector(add)];
+    self.plus.bordered = NO; self.plus.contentTintColor = NSColor.secondaryLabelColor; [self.back addSubview:self.plus];
     return self;
 }
 - (void)add {
@@ -166,7 +185,8 @@ static void front(NSWindow *w) {
         self.owner = w; self.back.owner = w; [self place]; [w addChildWindow:self.panel ordered:NSWindowBelow];
     }
     self.panel.appearance = w.effectiveAppearance;
-    NSMutableString *key = [NSMutableString string];
+    NSString *add = word(@"finder.newtab"); if (![self.plus.toolTip isEqual:add]) { self.plus.toolTip = add; self.plus.accessibilityLabel = add; }
+    NSMutableString *key = [NSMutableString stringWithFormat:@"%@\n", wordsIn];      // another language makes the tabs anew
     for (NSWindow *t in all) [key appendFormat:@"%p %@\n", t, t.title];
     if (![key isEqual:self.shown]) {
         self.shown = key; for (FMTab *t in self.tabs) [t removeFromSuperview];
@@ -187,8 +207,8 @@ static void front(NSWindow *w) {
     NSRect f = w.frame; f = NSMakeRect(f.origin.x, NSMaxY(f) - kUnder, f.size.width, kHeight + kUnder);
     if (!NSEqualRects(f, self.panel.frame)) [self.panel setFrame:f display:YES];
     CGFloat x = 10, room = f.size.width - 20 - 30, each = MIN(220, floor(room / MAX(1, self.tabs.count)));
-    for (FMTab *t in self.tabs) { t.frame = NSMakeRect(x, kUnder + 4, each, kHeight - 8); x += each; }
-    self.plus.frame = NSMakeRect(x + 5, kUnder + 6, 22, 22);
+    for (FMTab *t in self.tabs) { t.frame = NSMakeRect(x, kUnder + (kHeight < 30 ? 2 : 4), each, kHeight < 30 ? kHeight - 4 : kHeight - 8); x += each; }
+    self.plus.frame = NSMakeRect(x + 5, kUnder + (kHeight - 22) / 2, 22, 22);
 }
 - (void)remove { self.changed = nil; [self watch:nil]; [self.panel.parentWindow removeChildWindow:self.panel]; [self.panel orderOut:nil]; self.owner = nil; self.back.owner = nil; }
 @end
@@ -203,13 +223,12 @@ static NSWindow *shownTab(NSWindow *w) { return w.tabGroup.selectedWindow ?: w; 
 - (void)note { self.lf = self.left.frame; self.rf = self.right.frame; }
 @end
 
-// What the settings window of the app says; until it does, these.
-static NSDictionary *settings;
-static double set(NSString *k) {
-    static NSDictionary *usual; if (!usual) usual = @{@"labels": @1, @"strength": @38, @"sidebar": @1, @"dock": @1, @"dual": @1, @"tabHere": @1, @"reopen": @1, @"numbers": @0, @"context": @1, @"visorHeight": @45, @"visorSlide": @1, @"visorAway": @0, @"visorEsc": @0};
-    id v = settings[k] ?: usual[k]; return [v respondsToSelector:@selector(doubleValue)] ? [v doubleValue] : 0;
+// Seconds since this process began. NSRunningApplication knows no launch date when launchd started Finder, as it does at login.
+static double age(void) {
+    struct kinfo_proc k; size_t n = sizeof k; int q[] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()};
+    if (sysctl(q, 4, &k, &n, NULL, 0) || !n) return INFINITY;
+    return NSDate.date.timeIntervalSince1970 - k.kp_proc.p_starttime.tv_sec;
 }
-
 // Finder's own scripting, asked from within: an event to one's own process is handled on the spot and needs no permission.
 static NSAppleEventDescriptor *targetOf(NSWindow *w) {
     NSAppleEventDescriptor *(^spec)(OSType, OSType, NSAppleEventDescriptor *, NSAppleEventDescriptor *) = ^(OSType want, OSType form, NSAppleEventDescriptor *key, NSAppleEventDescriptor *from) {
@@ -222,15 +241,23 @@ static NSAppleEventDescriptor *askSelf(OSType what, NSAppleEventDescriptor *of, 
     [e setParamDescriptor:of forKeyword:keyDirectObject]; if (data) [e setParamDescriptor:data forKeyword:what == 'setd' ? 'data' : 'rtyp'];
     return [e sendEventWithOptions:NSAppleEventSendWaitForReply | NSAppleEventSendNeverInteract timeout:2 error:nil];
 }
-static NSURL *(*folderOf)(NSWindow *); static void (*goTo)(NSWindow *, NSURL *);      // the harness has its own
+static NSURL *(*folderOf)(NSWindow *); static void (*goTo)(NSWindow *, NSURL *); static NSWindow *(*openAt)(NSURL *);      // the harness has its own
 static NSURL *finderFolder(NSWindow *w) {
     NSAppleEventDescriptor *d = [askSelf('getd', targetOf(w), [NSAppleEventDescriptor descriptorWithTypeCode:'alis']) paramDescriptorForKeyword:keyDirectObject];
     return d.descriptorType == 'alis' ? [[d coerceToDescriptorType:'furl'] fileURLValue] : nil;       // Recents, AirDrop and searches are no folder
 }
+static NSWindow *finderOpen(NSURL *u) {
+    NSSet *had = [NSSet setWithArray:NSApp.windows];
+    NSAppleEventDescriptor *e = [NSAppleEventDescriptor appleEventWithEventClass:'core' eventID:'crel' targetDescriptor:NSAppleEventDescriptor.currentProcessDescriptor returnID:kAutoGenerateReturnID transactionID:kAnyTransactionID];
+    [e setParamDescriptor:[NSAppleEventDescriptor descriptorWithTypeCode:'brow'] forKeyword:'kocl']; [e setParamDescriptor:[NSAppleEventDescriptor descriptorWithFileURL:u] forKeyword:'to  '];
+    [e sendEventWithOptions:NSAppleEventSendWaitForReply | NSAppleEventSendNeverInteract timeout:2 error:nil];
+    for (NSWindow *w in NSApp.windows) if (isBrowser(w) && ![had containsObject:w]) return w;
+    return nil;
+}
 static void finderGo(NSWindow *w, NSURL *u) { askSelf('setd', targetOf(w), [NSAppleEventDescriptor descriptorWithFileURL:u]); }
 
 static void openTabAt(NSWindow *w, NSURL *u) {
-    NSSet *had = [NSSet setWithArray:tabsOf(w)]; [w makeKeyAndOrderFront:nil]; [NSApp sendAction:@selector(newWindowForTab:) to:nil from:nil];
+    NSSet *had = [NSSet setWithArray:tabsOf(w)]; [w makeKeyAndOrderFront:nil]; if (![w tryToPerform:@selector(newWindowForTab:) with:nil]) [NSApp sendAction:@selector(newWindowForTab:) to:nil from:nil];      // the window itself: there may be no key window while another app is in front
     if (u) for (NSWindow *t in tabsOf(w)) if (![had containsObject:t]) { goTo(t, u); return; }
 }
 static void openTab(NSWindow *w) { openTabAt(w, set(@"tabHere") ? folderOf(w) : nil); }
@@ -359,8 +386,8 @@ static void dockBar(BOOL on) {
     double p = sum / n; if (fabs(p - d.part) >= 0.01 || (p == 1 && d.part != 1)) { d.part = p; [t display]; }
 }
 
-@interface FM_CLASS : NSObject @end
-@implementation FM_CLASS { NSMutableArray *_tokens; NSMutableArray<FMStrip *> *_strips; CFRunLoopObserverRef _rest; CFTimeInterval _tinted; BOOL _again; BOOL _waiting, _on, _busy, _pairing, _busyPair; NSMutableArray<FMPair *> *_pairs; NSWindow *_visor; NSRect _home; NSWindowCollectionBehavior _manner; BOOL _down, _sliding; NSRunningApplication *_before; NSArray<NSWindow *> *_parked; NSMutableArray<NSURL *> *_closed; NSInteger _live; id _keys, _remote; }
+@interface FM_CLASS : NSObject @property BOOL gone; @end
+@implementation FM_CLASS { NSString *_file, *_seen; NSArray *_noted; BOOL _noting; NSMutableArray *_tokens; NSMutableArray<FMStrip *> *_strips; CFRunLoopObserverRef _rest; CFTimeInterval _tinted; BOOL _again; BOOL _waiting, _on, _busy, _pairing, _busyPair; NSMutableArray<FMPair *> *_pairs; NSWindow *_visor; NSRect _home; NSWindowCollectionBehavior _manner; BOOL _down, _sliding; NSRunningApplication *_before; NSArray<NSWindow *> *_parked; NSMutableArray<NSURL *> *_closed; NSInteger _live; id _keys, _remote; }
 - (NSString *)install {
     _tokens = [NSMutableArray array]; _strips = [NSMutableArray array]; _on = YES;
     __weak FM_CLASS *me = self; NSNotificationCenter *c = NSNotificationCenter.defaultCenter;
@@ -369,7 +396,9 @@ static void dockBar(BOOL on) {
     [_tokens addObject:[c addObserverForName:NSWindowDidResizeNotification object:nil queue:nil usingBlock:^(NSNotification *x) { safely(^{ [me follow:x.object]; }); }]];
     [_tokens addObject:[c addObserverForName:NSWindowDidMoveNotification object:nil queue:nil usingBlock:^(NSNotification *x) { safely(^{ [me follow:x.object]; }); }]];
     [_tokens addObject:[c addObserverForName:NSWindowWillCloseNotification object:nil queue:nil usingBlock:^(NSNotification *x) { safely(^{ [me noteClosed:x.object]; [me closing:x.object]; [me visorCloses:x.object]; }); }]];
-    _pairs = [NSMutableArray array]; _closed = [NSMutableArray array]; _live = -1; if (!folderOf) { folderOf = finderFolder; goTo = finderGo; }
+    _pairs = [NSMutableArray array]; _closed = [NSMutableArray array]; _live = -1; if (!folderOf) { folderOf = finderFolder; goTo = finderGo; openAt = finderOpen; }
+    if (!_file) _file = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/Finder Mate/tabs.json"];
+    [_tokens addObject:[c addObserverForName:NSApplicationWillTerminateNotification object:nil queue:nil usingBlock:^(NSNotification *x) { me.gone = YES; }]];
     [_tokens addObject:[c addObserverForName:NSMenuDidBeginTrackingNotification object:nil queue:nil usingBlock:^(NSNotification *x) { NSMenu *m = x.object; if (![m.className isEqual:@"TContextMenu"]) return;      // Finder empties and fills it right after this
         [NSRunLoop.currentRunLoop performInModes:@[NSRunLoopCommonModes, NSEventTrackingRunLoopMode] block:^{ safely(^{ [me menu:m]; }); }]; }]];
     [_tokens addObject:[c addObserverForName:NSApplicationDidResignActiveNotification object:nil queue:nil usingBlock:^(NSNotification *x) { safely(^{ [me visorLeft]; }); }]];
@@ -398,12 +427,18 @@ static void dockBar(BOOL on) {
         if ([x.object isKindOfClass:NSString.class] && [x.object hasPrefix:@"live:"]) [me setLive:[[x.object substringFromIndex:5] integerValue]];
         if ([x.object isEqual:@"visor"]) safely(^{ [me visor]; }); }];
     [d postNotificationName:@"local.findermate.inside" object:@"in" userInfo:nil deliverImmediately:YES];
+    // A Finder that has just started gets its windows back; one that only gets a new version of this has them.
+    NSDictionary *was = [self recorded]; BOOL young = age() < 120;
+    if (young && was && [was[@"pid"] intValue] != getpid()) {
+        _noting = YES;      // nothing is written before this is over
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1500 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ safely(^{ [me comeBack]; }); });
+    }
     [self sync]; return @"ok";
 }
 - (void)setLive:(NSInteger)n { _live = n; }
 - (void)apply:(NSString *)json {
     NSDictionary *d = [NSJSONSerialization JSONObjectWithData:[json dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil]; if (![d isKindOfClass:NSDictionary.class] || [d isEqual:settings]) return;
-    [self uncolour]; settings = d; [self tintAll]; dockBar(set(@"dock") != 0);
+    [self uncolour]; settings = d; [self tintAll]; dockBar(set(@"dock") != 0); [self sync]; for (FMStrip *s in _strips) { [s place]; [self makeRoom:s.owner]; }
 }
 - (BOOL)key:(int)code flags:(NSEventModifierFlags)f first:(BOOL)first {
     NSWindow *w = NSApp.keyWindow; const NSEventModifierFlags cmd = NSEventModifierFlagCommand;
@@ -420,7 +455,7 @@ static void dockBar(BOOL on) {
     return NO;
 }
 - (void)newTab:(NSWindow *)w at:(NSURL *)u { openTabAt(w, u); }
-- (void)folders:(NSURL *(*)(NSWindow *))f go:(void (*)(NSWindow *, NSURL *))g { folderOf = f; goTo = g; }      // for the harness
+- (void)folders:(NSURL *(*)(NSWindow *))f go:(void (*)(NSWindow *, NSURL *))g open:(NSWindow *(*)(NSURL *))o file:(NSString *)p { folderOf = f; goTo = g; openAt = o; _file = p; }      // for the harness
 // Cut, move here and copy path in the menu of the right button. Finder's own items do the work, so that they act on what was clicked.
 static NSString *const mine = @"FinderMate";
 - (void)menu:(NSMenu *)m {
@@ -430,13 +465,13 @@ static NSString *const mine = @"FinderMate";
     NSMenuItem *(^add)(NSString *, SEL, id, NSInteger) = ^(NSString *t, SEL a, id target, NSInteger at) { NSMenuItem *i = [[NSMenuItem alloc] initWithTitle:t action:a keyEquivalent:@""]; i.identifier = mine; i.target = target; [m insertItem:i atIndex:at]; return i; };
     NSInteger copy = [m indexOfItemWithTarget:nil andAction:@selector(copy:)], paste = [m indexOfItemWithTarget:nil andAction:@selector(paste:)];
     if (copy >= 0) {
-        NSMenuItem *p = add(@"경로 복사", nil, nil, copy + 1); NSMenu *sub = [NSMenu new]; p.submenu = sub;
-        for (NSArray *x in @[@[@"경로", @"Path"], @[@"URL", @"URL"], @[@"HFS 경로", @"HFS Path"], @[@"Windows 경로", @"Windows Path"], @[@"이름", @"Name"]]) { NSMenuItem *i = [sub addItemWithTitle:x[0] action:@selector(menuCopy:) keyEquivalent:@""]; i.target = self; i.representedObject = [@"path:" stringByAppendingString:x[1]]; }
-        add(@"잘라내기", @selector(menuCopy:), self, copy).representedObject = @"cut";
+        NSMenuItem *p = add(word(@"path.copy"), nil, nil, copy + 1); NSMenu *sub = [NSMenu new]; p.submenu = sub;
+        for (NSArray *x in @[@[@"path.posix", @"Path"], @[@"path.url", @"URL"], @[@"path.hfs", @"HFS Path"], @[@"path.windows", @"Windows Path"], @[@"path.name", @"Name"]]) { NSMenuItem *i = [sub addItemWithTitle:word(x[0]) action:@selector(menuCopy:) keyEquivalent:@""]; i.target = self; i.representedObject = [@"path:" stringByAppendingString:x[1]]; }
+        add(word(@"finder.cut"), @selector(menuCopy:), self, copy).representedObject = @"cut";
     }
     if (_live >= 0 && _live == NSPasteboard.generalPasteboard.changeCount) {
         if (paste >= 0) paste = [m indexOfItemWithTarget:nil andAction:@selector(paste:)];
-        add(@"여기로 항목 이동", NSSelectorFromString(@"cmdMoveItemsHere:"), nil, paste >= 0 ? paste + 1 : m.numberOfItems);
+        add(word(@"finder.move"), NSSelectorFromString(@"cmdMoveItemsHere:"), nil, paste >= 0 ? paste + 1 : m.numberOfItems);
     }
 }
 - (void)menuCopy:(NSMenuItem *)i {
@@ -448,6 +483,61 @@ static NSString *const mine = @"FinderMate";
     if (now != was) { if ([what isEqual:@"cut"]) _live = now; [NSDistributedNotificationCenter.defaultCenter postNotificationName:@"local.findermate.ask" object:[NSString stringWithFormat:@"%@:%ld", what, now] userInfo:nil deliverImmediately:YES]; return; }
     if (n <= 0) { NSBeep(); return; }
     __weak FM_CLASS *me = self; dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 25 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ safely(^{ [me copied:was what:what tries:n - 1]; }); });
+}
+// The open windows, their tabs and folders are written down shortly after each change, for the next start of Finder.
+- (NSDictionary *)recorded {
+    NSData *d = [NSData dataWithContentsOfFile:_file]; id x = d ? [NSJSONSerialization JSONObjectWithData:d options:0 error:nil] : nil;
+    return [x isKindOfClass:NSDictionary.class] && [x[@"windows"] isKindOfClass:NSArray.class] ? x : nil;
+}
+- (NSArray<NSWindow *> *)leaders {      // one window of each group of tabs, without the Visor
+    NSMutableArray *a = [NSMutableArray array];
+    for (NSWindow *w in NSApp.windows) if (isBrowser(w) && (onShow(w) || (w.miniaturized && (!w.tabGroup || w.tabGroup.selectedWindow == w))) && !(_visor && [tabsOf(_visor) containsObject:w])) [a addObject:w];
+    return a;
+}
+static NSArray<NSString *> *pathsOf(NSWindow *w) { NSMutableArray *a = [NSMutableArray array]; for (NSWindow *t in tabsOf(w)) { NSString *p = folderOf(t).path; if (p) [a addObject:p]; } return a; }
+- (NSArray *)openWindows {
+    NSMutableArray *a = [NSMutableArray array];
+    for (NSWindow *w in self.leaders) { NSArray *p = pathsOf(w); if (p.count) [a addObject:@{@"tabs": p, @"chosen": folderOf(w).path ?: @"", @"frame": NSStringFromRect(w.frame)}]; }
+    return a;
+}
+- (void)noteSoon {
+    if (_noting || _gone || !_on) return;
+    _noting = YES; __weak FM_CLASS *me = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1500 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ safely(^{ [me noteNow]; }); });
+}
+- (void)noteNow {
+    _noting = NO; if (_gone || !_on) return;
+    if (!set(@"restore")) { if (_seen) { _seen = nil; _noted = nil; } [NSFileManager.defaultManager removeItemAtPath:_file error:nil]; return; }
+    NSMutableString *s = [NSMutableString string]; for (NSWindow *w in self.leaders) { [s appendFormat:@"%p %@\n", w, NSStringFromRect(w.frame)]; for (NSWindow *t in tabsOf(w)) [s appendFormat:@"%p %@\n", t, t.title]; }
+    if ([s isEqual:_seen]) return;      // Finder is asked for folders only when something looks different
+    _seen = s; [self write];
+}
+- (void)write {
+    NSArray *a = self.openWindows; if ([a isEqual:_noted]) return;
+    _noted = a; [[NSJSONSerialization dataWithJSONObject:@{@"pid": @(getpid()), @"windows": a} options:0 error:nil] writeToFile:_file options:NSDataWritingAtomic error:nil];
+}
+- (void)comeBack {
+    NSDictionary *was = [self recorded]; if (was && set(@"restore")) [self open:was[@"windows"]];
+    _noting = NO; _seen = nil; [self noteSoon];
+}
+// Finder brings back some windows itself, so only what is missing is opened: a window that shows one of the folders is taken for the old one.
+- (void)open:(NSArray *)windows {
+    NSMutableArray<NSWindow *> *free = self.leaders.mutableCopy; NSWindow *top = NSApp.mainWindow;
+    for (NSDictionary *g in windows) {
+        if (![g isKindOfClass:NSDictionary.class] || ![g[@"tabs"] isKindOfClass:NSArray.class]) continue;
+        NSMutableArray<NSString *> *want = [NSMutableArray array]; for (NSString *p in g[@"tabs"]) { BOOL dir = NO; if ([p isKindOfClass:NSString.class] && [NSFileManager.defaultManager fileExistsAtPath:p isDirectory:&dir] && dir) [want addObject:p]; }
+        NSWindow *w = nil; NSUInteger most = 0;
+        for (NSWindow *o in free) { NSCountedSet *c = [NSCountedSet setWithArray:want]; [c intersectSet:[NSCountedSet setWithArray:pathsOf(o)]]; if (c.count > most) { most = c.count; w = o; } }
+        if (w) { [free removeObject:w]; for (NSString *p in pathsOf(w)) { NSUInteger i = [want indexOfObject:p]; if (i != NSNotFound) [want removeObjectAtIndex:i]; } if (!want.count) continue; }
+        else {
+            if (!want.count || !(w = openAt([NSURL fileURLWithPath:want[0] isDirectory:YES]))) continue;
+            [want removeObjectAtIndex:0]; NSRect f = [g[@"frame"] isKindOfClass:NSString.class] ? NSRectFromString(g[@"frame"]) : NSZeroRect;
+            BOOL onScreen = NO; for (NSScreen *s in NSScreen.screens) onScreen |= NSIntersectsRect(s.visibleFrame, f); if (onScreen && f.size.width > 200 && f.size.height > 100) [w setFrame:f display:YES];
+        }
+        for (NSString *p in want) openTabAt(tabsOf(w).lastObject, [NSURL fileURLWithPath:p isDirectory:YES]);
+        for (NSWindow *t in tabsOf(w)) if ([folderOf(t).path isEqual:g[@"chosen"]]) { if (t.tabGroup && t.tabGroup.selectedWindow != t) t.tabGroup.selectedWindow = t; break; }
+    }
+    if (top.visible) [top makeKeyAndOrderFront:nil];
 }
 - (void)noteClosed:(NSWindow *)w { if (!isBrowser(w)) return; NSURL *u = folderOf(w); if (u) { [_closed addObject:u]; if (_closed.count > 30) [_closed removeObjectAtIndex:0]; } }
 - (void)visorLeft { if (set(@"visorAway") && _visor && !_down && !_sliding) { _before = nil; [self lower]; } }
@@ -641,7 +731,7 @@ static NSRect below(NSRect f) { f.origin.y -= NSHeight(f) + 40; return f; }
         [s showFor:w];
     }
     for (FMStrip *s in left) [s remove];
-    _strips = kept;
+    _strips = kept; [self noteSoon];
 }
 // A window right under the menu bar is shortened, so that its strip stays on the screen.
 - (void)makeRoom:(NSWindow *)w {

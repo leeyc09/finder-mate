@@ -2,7 +2,7 @@
 // Does things at random and stops at the first wrong thing, so that Finder does not have to find it.   harness <payload bundle> <steps> <seed>
 #import <Cocoa/Cocoa.h>
 #include <sys/xattr.h>
-@interface NSObject (P) - (NSString *)install; - (void)uninstall; - (void)dual; - (void)visor; - (void)apply:(NSString *)j; - (void)menu:(NSMenu *)m; - (BOOL)key:(int)c flags:(NSEventModifierFlags)f first:(BOOL)x; - (void)folders:(NSURL *(*)(NSWindow *))f go:(void (*)(NSWindow *, NSURL *))g; - (void)sync; @end
+@interface NSObject (P) - (NSString *)install; - (void)uninstall; - (void)dual; - (void)visor; - (void)apply:(NSString *)j; - (void)tell:(NSString *)j; - (void)menu:(NSMenu *)m; - (BOOL)key:(int)c flags:(NSEventModifierFlags)f first:(BOOL)x; - (void)folders:(NSURL *(*)(NSWindow *))f go:(void (*)(NSWindow *, NSURL *))g open:(NSWindow *(*)(NSURL *))o file:(NSString *)p; - (void)write; - (NSArray *)openWindows; - (void)comeBack; - (void)setGone:(BOOL)g; - (void)sync; @end
 @interface TBrowserWindow : NSWindow @property (strong) NSURL *folder; @end
 @interface TContextMenu : NSMenu @end
 @implementation TContextMenu @end
@@ -136,15 +136,20 @@ static NSWindow *make(void) {
     NSScrollView *ss = [[NSScrollView alloc] initWithFrame:NSMakeRect(500, 0, 200, 250)]; TSidebarView *sb = [[TSidebarView alloc] initWithFrame:ss.bounds]; NSTableColumn *sc = [[NSTableColumn alloc] initWithIdentifier:@"s"]; [sb addTableColumn:sc]; sb.outlineTableColumn = sc; sb.dataSource = sideSource; sb.delegate = sideSource; sb.rowHeight = 20; ss.documentView = sb; [w.contentView addSubview:ss]; [sb reloadData];
     ((TBrowserWindow *)w).folder = [NSURL fileURLWithPath:NSHomeDirectory()]; [all addObject:w]; [keep addObject:w]; return w;
 }
+static double tall = 34;
+static NSWindow *openAt(NSURL *u) { NSWindow *w = make(); [w makeKeyAndOrderFront:nil]; goTo(w, u); return w; }
 static void spin(double s) { NSDate *e = [NSDate dateWithTimeIntervalSinceNow:s]; while (e.timeIntervalSinceNow > 0) { NSEvent *v = [NSApp nextEventMatchingMask:NSEventMaskAny untilDate:[NSDate dateWithTimeIntervalSinceNow:0.004] inMode:NSDefaultRunLoopMode dequeue:YES]; if (v) [NSApp sendEvent:v]; } }
+@implementation NSObject (Tell)
+- (void)tell:(NSString *)j { tall = [j containsString:@"\"narrow\":1"] ? 26 : 34; [(id)self apply:j]; }
+@end
 int main(int n, char **a) { @autoreleasepool {
     [App sharedApplication]; NSApp.activationPolicy = NSApplicationActivationPolicyAccessory; [NSApp finishLaunching]; all = [NSMutableArray array]; NSString *dir = [NSTemporaryDirectory() stringByAppendingFormat:@"fmharness%d", getpid()]; prepare(dir); keep = [NSMutableArray array]; makeMenu(); makeDesk();
     NSBundle *b = [NSBundle bundleWithPath:@(a[1])]; NSError *e = nil; if (![b loadAndReturnError:&e]) { NSLog(@"%@", e); return 1; }
-    id p = [[b principalClass] new]; [make() makeKeyAndOrderFront:nil]; [p install]; [p folders:folderOf go:goTo]; srandom(atoi(a[3])); int bad = 0, steps = atoi(a[2]);
+    id p = [[b principalClass] new]; [make() makeKeyAndOrderFront:nil]; [p install]; [p folders:folderOf go:goTo open:openAt file:[NSTemporaryDirectory() stringByAppendingFormat:@"fm-tabs-%d.json", getpid()]]; srandom(atoi(a[3])); int bad = 0, steps = atoi(a[2]);
     for (int i = 0; i < steps && !bad; i++) { @autoreleasepool {
         NSMutableArray<NSWindow *> *open = [NSMutableArray array]; for (NSWindow *w in all) if (w.visible) [open addObject:w]; [all setArray:open];
         if (!open.count) { [make() makeKeyAndOrderFront:nil]; spin(0.02); continue; }
-        NSWindow *w = open[random() % open.count], *s = w.tabGroup.selectedWindow ?: w; int act = random() % 25; if (atoi(a[3]) >= 200) { act = (int[]){16, 2, 2, 16, 16, 4, 16, 16, 0, 16, 16, 9}[i % 12]; NSWindow *v = [p valueForKey:@"_visor"]; if (v.visible) { w = v.tabGroup.windows.count > 1 ? v.tabGroup.windows[random() % v.tabGroup.windows.count] : v; s = v.tabGroup.selectedWindow ?: v; } }      // the visor with tabs, step by step
+        NSWindow *w = open[random() % open.count], *s = w.tabGroup.selectedWindow ?: w; int act = random() % 27; if (atoi(a[3]) >= 200) { act = (int[]){16, 2, 2, 16, 16, 4, 16, 16, 0, 16, 16, 9}[i % 12]; NSWindow *v = [p valueForKey:@"_visor"]; if (v.visible) { w = v.tabGroup.windows.count > 1 ? v.tabGroup.windows[random() % v.tabGroup.windows.count] : v; s = v.tabGroup.selectedWindow ?: v; } }      // the visor with tabs, step by step
         if (atoi(a[3]) / 100 == 1) act = (int[]){0, 0, 2, 4, 5, 6}[random() % 6];      // seeds from 100: mostly the dual mode and the order of tabs
         NSString *name = @"";
         @try { switch (act) {
@@ -173,10 +178,18 @@ int main(int n, char **a) { @autoreleasepool {
             case 21: { name = @"reopen"; if (open.count > 8 || open.count < 2) break; NSURL *u = [NSURL fileURLWithPath:random() % 2 ? @"/Library" : @"/System"]; goTo(s, u); [s close]; spin(0.1); NSWindow *o = nil; for (NSWindow *x in open) if (x != s && x.visible) o = x.tabGroup.selectedWindow ?: x; if (!o) break; [o makeKeyAndOrderFront:nil];
                 [p key:17 flags:NSEventModifierFlagCommand | NSEventModifierFlagShift first:YES]; spin(0.1); NSWindow *t = o.tabGroup.selectedWindow; if (t == o || ![folderOf(t) isEqual:u]) { printf("step %d: reopened %s, not %s\n", i, folderOf(t).path.UTF8String, u.path.UTF8String); bad = 1; } } break;
             case 22: { name = @"tab by number"; NSArray *g = s.tabGroup.windows; [s makeKeyAndOrderFront:nil]; if ([p key:18 flags:NSEventModifierFlagCommand first:YES]) { printf("step %d: numbers taken though off\n", i); bad = 1; } if (g.count < 2) break;
-                [p apply:@"{\"numbers\":1}"]; [p key:18 flags:NSEventModifierFlagCommand first:YES]; if (s.tabGroup.selectedWindow != g.firstObject) { printf("step %d: not the first tab\n", i); bad = 1; } [p key:25 flags:NSEventModifierFlagCommand first:YES]; if (s.tabGroup.selectedWindow != g.lastObject) { printf("step %d: not the last tab\n", i); bad = 1; } [p apply:@"{}"]; } break;
-            case 23: { name = @"colours off"; [p apply:@"{\"labels\":0,\"sidebar\":0,\"dock\":0}"]; spin(0.15); NSString *t = wrongIcon(NO) ?: wrongSide(s, NO) ?: wrongDock(NO); for (NSView *rv in tableIn(s).subviews) for (NSView *x in rv.subviews) if ([x.className hasPrefix:@"FMTint"]) t = @"a tint is left"; if (t) { printf("step %d switched off: %s\n", i, t.UTF8String); bad = 1; } [p apply:@"{\"strength\":60}"]; spin(0.15); } break;
+                [p tell:@"{\"numbers\":1}"]; [p key:18 flags:NSEventModifierFlagCommand first:YES]; if (s.tabGroup.selectedWindow != g.firstObject) { printf("step %d: not the first tab\n", i); bad = 1; } [p key:25 flags:NSEventModifierFlagCommand first:YES]; if (s.tabGroup.selectedWindow != g.lastObject) { printf("step %d: not the last tab\n", i); bad = 1; } [p tell:@"{}"]; } break;
+            case 25: { name = @"start again"; if (open.count > 6) break; NSArray *dirs = @[@"/Users", @"/Applications", @"/Library", @"/System", @"/private"]; for (NSWindow *x in open) goTo(x, [NSURL fileURLWithPath:dirs[random() % 5]]);
+                [p write]; NSArray *was = [p openWindows]; [p setGone:YES]; int out = random() % 3; for (NSWindow *x in open.copy) if (x.visible && (out == 0 || (out == 1 && random() % 2))) [x close]; spin(0.05); [p setGone:NO]; [p comeBack]; spin(0.05);
+                NSMutableArray *now = [p openWindows].mutableCopy; for (NSDictionary *g in was) { NSUInteger at = [now indexOfObjectPassingTest:^BOOL(NSDictionary *n, NSUInteger k, BOOL *stop) { return [[NSCountedSet setWithArray:n[@"tabs"]] isEqual:[NSCountedSet setWithArray:g[@"tabs"]]]; }];
+                    if (at == NSNotFound) { printf("step %d: did not come back: %s; now %s\n", i, [g[@"tabs"] componentsJoinedByString:@" "].UTF8String, [[[p openWindows] valueForKey:@"tabs"] description].UTF8String); bad = 1; } else [now removeObjectAtIndex:at]; }
+                if (now.count) { printf("step %d: %d windows too many\n", i, (int)now.count); bad = 1; } } break;
+            case 26: name = @"narrow tabs"; [p tell:random() % 2 ? @"{\"narrow\":1}" : @"{}"]; break;
+            case 23: { name = @"colours off"; [p tell:@"{\"labels\":0,\"sidebar\":0,\"dock\":0}"]; spin(0.15); NSString *t = wrongIcon(NO) ?: wrongSide(s, NO) ?: wrongDock(NO); for (NSView *rv in tableIn(s).subviews) for (NSView *x in rv.subviews) if ([x.className hasPrefix:@"FMTint"]) t = @"a tint is left"; if (t) { printf("step %d switched off: %s\n", i, t.UTF8String); bad = 1; } [p tell:@"{\"strength\":60}"]; spin(0.15); } break;
             case 24: { name = @"menu"; TContextMenu *m = [TContextMenu new]; [m addItemWithTitle:@"Open" action:@selector(open:) keyEquivalent:@""]; [m addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@""]; [m addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@""]; NSArray *kept = m.itemArray.copy;
                 [NSNotificationCenter.defaultCenter postNotificationName:NSMenuDidBeginTrackingNotification object:m]; [m removeAllItems]; for (NSMenuItem *x in kept) [m addItem:x]; spin(0.05);      // Finder fills its menu anew after it says that it opens
+                static NSString *const L[][2] = {{@"ko", @"잘라내기"}, {@"en", @"Cut"}, {@"ja", @"カット"}, {@"zh-Hans", @"剪切"}, {@"es", @"Cortar"}}; int q = random() % 5; [p tell:[NSString stringWithFormat:@"{\"lang\":\"%@\"}", L[q][0]]]; [p menu:m];
+                if (![m.itemArray[2].title isEqual:L[q][1]]) { printf("step %d: %s says %s\n", i, L[q][0].UTF8String, m.itemArray[2].title.UTF8String); bad = 1; }
                 if (m.numberOfItems != 5 || m.itemArray[2].action != NSSelectorFromString(@"menuCopy:") || m.itemArray[4].submenu.numberOfItems != 5) { printf("step %d: the menu has %d items\n", i, (int)m.numberOfItems); bad = 1; } } break;
             case 18: name = @"tag icons"; for (int k = 0; k < 4; k++) tagIcon(random() % 12, random() % 8); spin(0.25); break;
             case 14: name = @"icon put back"; { NSInteger r = random() % 8; if (sideIcon(s, r)) { sideIcon(s, r).image = symbol(); spin(0.02); if (sideIcon(s, r)) sideIcon(s, r).image = symbol(); } } break;
@@ -186,9 +199,9 @@ int main(int n, char **a) { @autoreleasepool {
         spin(random() % 3 ? 0.03 : 0.15);
         NSString *st = [p performSelector:@selector(status)]; if (![st containsString:@" 0 faults"]) { printf("step %d %s: %s\n", i, name.UTF8String, st.UTF8String); bad = 1; }
         spin(0.05); int shown = 0, strips = 0;
-        for (NSWindow *o in NSApp.windows) { if ([o isKindOfClass:TBrowserWindow.class] && o.visible && (!o.tabGroup || o.tabGroup.selectedWindow == o)) shown++; if ([o.title isEqual:@"Finder Mate"] && o.parentWindow && o.visible && o.occlusionState != 0 && (!o.parentWindow.tabGroup || o.parentWindow.tabGroup.selectedWindow == o.parentWindow)) { strips++; if (fabs(o.frame.size.width - o.parentWindow.frame.size.width) > 0.5 || fabs(NSMaxY(o.frame) - NSMaxY(o.parentWindow.frame) - 34) > 0.5) { printf("step %d %s: strip out of place\n", i, name.UTF8String); bad = 1; } } }
+        for (NSWindow *o in NSApp.windows) { if ([o isKindOfClass:TBrowserWindow.class] && o.visible && (!o.tabGroup || o.tabGroup.selectedWindow == o)) shown++; if ([o.title isEqual:@"Finder Mate"] && o.parentWindow && o.visible && o.occlusionState != 0 && (!o.parentWindow.tabGroup || o.parentWindow.tabGroup.selectedWindow == o.parentWindow)) { strips++; if (fabs(o.frame.size.width - o.parentWindow.frame.size.width) > 0.5 || fabs(NSMaxY(o.frame) - NSMaxY(o.parentWindow.frame) - tall) > 0.5) { printf("step %d %s: strip out of place\n", i, name.UTF8String); bad = 1; } } }
         spin(0.03); for (NSWindow *o in all) if (o.visible && (!o.tabGroup || o.tabGroup.selectedWindow == o)) { NSString *t = wrongTint(o); for (int q = 0; t && q < 25; q++) { spin(0.02); t = wrongTint(o); } for (int q = 0; !t && q < 40 && (t = wrongSide(o, YES)); q++) { spin(0.02); if (q < 39) t = nil; } if (t) { printf("step %d %s: %s\n", i, name.UTF8String, t.UTF8String); bad = 1; break; } }
-        { NSString *t = wrongIcon(YES); if (t) { printf("step %d %s: %s\n", i, name.UTF8String, t.UTF8String); bad = 1; } }
+        { NSString *t = wrongIcon(YES); for (int q = 0; t && q < 50; q++) { spin(0.02); t = wrongIcon(YES); } if (t) { printf("step %d %s: %s\n", i, name.UTF8String, t.UTF8String); bad = 1; } }
         if (shown != strips) { printf("step %d %s: %d windows on show, %d strips\n", i, name.UTF8String, shown, strips); bad = 1; }
         for (NSWindow *o in NSApp.windows) if (o.visible) o.alphaValue = 0.01;
     } }

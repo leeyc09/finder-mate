@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finder Mate: tabs, dual mode and colored labels for macOS Finder</title>
+<meta name="description" content="Free, open-source tabs, dual mode, colored labels and a Visor for Finder on macOS 27.2. Made for people who miss TotalFinder.">
+<link rel="canonical" href="https://leeyc09.github.io/finder-mate/">
+<meta property="og:title" content="Finder Mate"><meta property="og:description" content="Scattered windows, one row of tabs. Free and open source for macOS 27.2.">
+<meta property="og:image" content="https://leeyc09.github.io/finder-mate/og.png"><meta property="og:url" content="https://leeyc09.github.io/finder-mate/"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 9a3 3 0 0 1 3-3h7l3 3h10a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z' fill='%23e8b965'/></svg>">
+<style>
+:root{--ink:#101215;--desk:#191b1f;--slab:#25282d;--slab2:#2e3238;--line:#3b4047;--paper:#efe7d8;--dim:#a9a496;--lamp:#e8b965;
+--red:#ff5f57;--orange:#ff9f43;--yellow:#ffd23f;--green:#4cd471;--blue:#4b9dff;--purple:#c46bff;
+--sans:system-ui,-apple-system,"SF Pro Display","Apple SD Gothic Neo","Hiragino Sans","PingFang SC",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}html{background:var(--ink);color:var(--paper);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;scroll-padding-top:80px}
+body{margin:0;overflow-x:clip}a{color:inherit}h1,h2,h3,p{margin:0}:lang(ko){word-break:keep-all}:lang(ja){word-break:auto-phrase}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:3px;border-radius:6px}
+.fm-top{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:18px;padding:14px clamp(18px,4vw,56px);background:linear-gradient(#101215ee,#10121500)}
+.fm-top b{margin-right:auto;font-size:16px;letter-spacing:-.01em}.fm-top a{text-decoration:none;font-size:15px;padding:10px 0}
+.fm-top select{font:15px var(--sans);color:var(--paper);background:var(--slab);border:1px solid var(--line);border-radius:8px;padding:0 10px;height:44px}
+.fm-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;background:var(--lamp);color:#1a1408!important;font-weight:650;text-decoration:none;transition:background .2s}
+.fm-btn:hover{background:#f6cd80}.fm-link{display:inline-flex;align-items:center;min-height:48px;padding:0 6px;text-underline-offset:5px;text-decoration-color:var(--dim)}
+/* journey */
+.im-wrapper{height:620vh;position:relative}
+.im-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 78% -12%,#6b5836 0,#38322a 34%,#1b1c1f 78%)}
+.im-stage:after{content:"";opacity:calc(1 - var(--up,0));position:absolute;inset:78% 0 0;background:linear-gradient(#0000,#0c0d10cc);pointer-events:none}
+.im-scene{position:absolute;inset:0;perspective:1500px;perspective-origin:62% 38%}
+.im-win{--W:min(50vw,820px);position:absolute;left:66%;top:52%;width:var(--W);height:calc(var(--W)*.6);margin:calc(var(--W)*-.3) 0 0 calc(var(--W)*-.5);transform-style:preserve-3d;will-change:transform;font-size:calc(var(--W)/54)}
+.im-body{position:absolute;inset:0;border-radius:0 1.1em 1.1em 1.1em;background:linear-gradient(200deg,#474c55,#31353c 32%,#282b30);box-shadow:inset 0 1px 0 #ffffff38,inset -1px 0 0 #ffe2a81f,0 1px 0 #0c0d0f,0 3px 0 #14161a,0 5px 0 #0b0c0e,0 3em 5em -1em #000c;overflow:hidden;display:grid;grid-template-columns:27% 1fr}
+.im-tab{position:absolute;left:0;bottom:calc(100% - 1px);height:2.7em;width:10.3em;padding:0 1em;display:flex;align-items:center;gap:.6em;border-radius:.8em .8em 0 0;background:linear-gradient(#444951,#373b42);box-shadow:inset 0 1px 0 #ffffff40,inset 1px 0 0 #ffffff14;white-space:nowrap;overflow:hidden;font-weight:600;will-change:transform}
+.im-tab i{width:.75em;height:.75em;border-radius:50%;background:var(--c);flex:none}
+.im-side{background:#202328;padding:1.4em 1.2em;color:#c9c4b8;border-right:1px solid #0005}.im-dots{display:flex;gap:.55em;margin-bottom:1.6em}.im-dots i{width:.95em;height:.95em;border-radius:50%;background:var(--c)}
+.im-side p{line-height:2.5;display:flex;align-items:center;gap:.7em;white-space:nowrap;overflow:hidden}
+.im-f{flex:none;width:1.5em;height:1.1em;border-radius:.2em;background:linear-gradient(#8fcbf4,#5aa9e0);position:relative}.im-f:before{content:"";position:absolute;left:0;top:-.2em;width:.65em;height:.3em;border-radius:.15em .15em 0 0;background:#7dbfec}
+.im-main{padding:1.3em 1.4em;min-width:0}.im-main h4{margin:0 0 .9em;font-size:1.45em;letter-spacing:-.01em;white-space:nowrap}
+.im-row{position:relative;display:flex;align-items:center;gap:.8em;height:2.75em;padding:0 1em;border-radius:.6em;white-space:nowrap;overflow:hidden}.im-row:nth-child(odd){background:#ffffff08}
+.im-row:before{content:"";position:absolute;inset:0;background:var(--c,#0000);opacity:calc(var(--on,0)*.62);transform:scaleX(var(--on,0));transform-origin:0 50%}
+.im-row>*{position:relative}.im-row u{margin-left:auto;text-decoration:none;color:color-mix(in srgb,var(--c) calc(100% - var(--on,0)*100%),#fff)}
+.im-shade{position:absolute;inset:0;background:#0a0b0d;opacity:0;pointer-events:none}
+.im-beam{position:absolute;inset:-20% 0;width:30%;background:linear-gradient(90deg,#fff0,#ffe9bd4d 60%,#fff0);opacity:0;pointer-events:none}
+.im-visor{position:absolute;left:0;right:0;bottom:0;height:46%;transform:translateY(115%);will-change:transform;background:linear-gradient(200deg,#3a3e46,var(--slab) 34%,#1d2024);box-shadow:inset 0 1px 0 #ffffff4d,0 -2em 5em #000b;font-size:clamp(12px,1.05vw,16px);z-index:30}
+.im-visor .im-tab{left:clamp(18px,4vw,56px)}.im-visor .im-main{padding:1.6em clamp(18px,4vw,56px)}
+.im-copy{position:absolute;z-index:4;left:clamp(18px,4vw,56px);top:50%;width:min(34vw,560px);visibility:hidden;will-change:clip-path}
+.im-copy h1{font-size:clamp(2.7rem,5.3vw,5.9rem);line-height:1;letter-spacing:-.04em;font-weight:750;text-wrap:balance}
+:lang(ko) .im-copy h1,:lang(ja) .im-copy h1,:lang(zh-Hans) .im-copy h1{line-height:1.1}
+.im-copy h2{font-size:clamp(2.2rem,4.1vw,4.4rem);line-height:1.05;letter-spacing:-.035em;font-weight:720;text-wrap:balance}
+.im-copy p{margin-top:1.2em;max-width:26em;color:#d8d1c2}.im-copy .act{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:1.8em}.im-copy small{display:block;margin-top:1.2em;color:var(--dim);font-size:14px}
+kbd{display:inline-block;min-width:2.1em;padding:.2em .55em;text-align:center;font:600 .95em var(--sans);border-radius:.45em;color:#23211c;background:linear-gradient(#fffaf0,#d9d0bd);box-shadow:0 3px 0 #8d8472,0 5px 10px #0008}.keys{display:flex;gap:8px;margin-top:1.5em}
+/* the page after the journey */
+.fm-page{max-width:1180px;margin:auto;padding:0 clamp(18px,4vw,56px)}.fm-page section{padding:clamp(72px,11vw,150px) 0 0}
+.fm-page h2{font-size:clamp(2rem,4vw,3.6rem);line-height:1.1;letter-spacing:-.03em;text-wrap:balance;max-width:16em}
+.fm-page section>p{margin-top:1.1em;max-width:38em;color:#cfc8b9}.fm-shot{display:block;width:100%;height:auto;margin-top:48px;border-radius:14px}
+.fm-list{margin:40px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}.fm-list li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 32px;padding:18px 0;border-bottom:1px solid var(--line)}.fm-list b{font-weight:650}.fm-list span{color:#c3bcad}
+.fm-two{display:grid;grid-template-columns:7fr 5fr;gap:56px;align-items:center}.fm-two img{width:100%;height:auto;border-radius:12px}
+.fm-warn{margin-top:clamp(72px,11vw,150px);padding:clamp(28px,5vw,64px)!important;background:var(--paper);color:#201d17;border-radius:18px}.fm-warn p{color:#4a4437!important}.fm-warn ul{margin:26px 0 0;padding-left:1.2em;max-width:44em}.fm-warn li{margin:.5em 0}
+.fm-code{position:relative;margin-top:32px}pre{margin:0;padding:24px;overflow-x:auto;background:#0a0b0d;border:1px solid var(--line);border-radius:12px;font:14px/1.75 var(--mono)}.fm-code button{position:absolute;right:12px;top:12px;height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--slab);color:var(--paper);font:15px var(--sans);cursor:pointer}
+.fm-foot{margin-top:clamp(72px,11vw,150px);padding:36px 0 60px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+.act{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:28px}
+@media(max-width:820px){.fm-top .opt{display:none}.im-win{--W:86vw;left:50%;top:34%}.im-scene{perspective-origin:50% 34%}.im-win{font-size:calc(var(--W)/42)}.im-side{padding:1.2em .9em}.im-tab{width:9.3em}
+.im-copy{top:auto;bottom:5svh;width:auto;right:18px}.im-copy h1{font-size:clamp(2.3rem,11vw,3.4rem)}.im-copy h2{font-size:clamp(1.9rem,8.6vw,2.7rem)}.im-copy p{margin-top:.8em;font-size:16px;line-height:1.5}.im-copy .act{margin-top:1.1em}.im-copy small{margin-top:.6em}.im-stage:after{inset:48% 0 0;background:linear-gradient(#0000,#0d0f12 26%)}.im-visor{height:40%}.fm-code button{position:static;margin-top:12px}.im-copy h1,.im-copy h2{max-width:14em}.fm-list li,.fm-two{grid-template-columns:1fr}.fm-two{gap:36px}}
+@media(max-height:520px) and (min-width:560px){.im-win{--W:min(46vw,120svh);left:70%;top:56%}.im-copy{top:50%;bottom:auto;width:42vw}.im-copy h1{font-size:2.1rem}.im-copy h2{font-size:1.8rem}.im-copy p{font-size:14px;margin-top:.6em}.im-copy .act{margin-top:.6em}.im-copy small{display:none}}
+@media(max-width:820px) and (max-height:740px){.im-win{--W:74vw;top:27%}.im-copy h1{font-size:clamp(1.8rem,8.4vw,2.2rem)}.im-copy h2{font-size:1.75rem}.im-copy .act{margin-top:.8em}.im-copy small{display:none}}
+.fm-top{transition:background .2s}.fm-top.past{background:#101215f2}
+@media(max-height:520px) and (min-width:560px){.im-visor{height:34%}.im-copy .keys{margin-top:.6em}}
+/* without script: everything as a plain page */
+html:not(.js) .im-wrapper{height:auto}html:not(.js) .im-stage{position:static;height:auto;padding:110px 0 40px}html:not(.js) .im-scene{display:none}html:not(.js) .im-copy{position:static;visibility:visible;width:auto;padding:28px clamp(18px,4vw,56px)}html:not(.js) .fm-top select{display:none}
+</style>
+</head>
+<body>
+<header class="fm-top"><b>Finder Mate</b><a class="opt" href="#install" data-t="nav">Install</a><a class="opt" href="https://github.com/leeyc09/finder-mate">GitHub</a><select id="lang" aria-label="Language"></select></header>
+<main>
+<div class="im-wrapper"><div class="im-stage">
+<div class="im-scene" aria-hidden="true"></div>
+<div class="im-copy"><h1 data-t="h">Scattered windows. One row of tabs.</h1><p data-t="sub">Finder Mate adds tabs, dual mode and colored labels to the Finder you already use.</p><div class="act"><a class="fm-btn" href="https://github.com/leeyc09/finder-mate" data-t="get">Get it on GitHub</a><a class="fm-link" href="#before" data-t="before">Read before installing</a></div><small data-t="req">Free and open source. Apple silicon, macOS 27.2.</small></div>
+<div class="im-copy"><h2 data-t="a1">Every folder keeps its place.</h2><p data-t="a2">Drag tabs into order or pull one out into its own window. When Finder restarts, your tabs come back.</p><div class="keys"><kbd>⌘</kbd><kbd>T</kbd></div></div>
+<div class="im-copy"><h2 data-t="b1">Tags you can see across the room.</h2><p data-t="b2">The color of a tag fills the whole row, not just a dot. It works in lists, columns, icons and on the desktop.</p></div>
+<div class="im-copy"><h2 data-t="c1">Two folders, side by side.</h2><p data-t="c2">Split one window in two, then move files straight across. Press again to put it back together.</p><div class="keys"><kbd>⌘</kbd><kbd>U</kbd></div></div>
+<div class="im-copy" data-high><h2 data-t="d1">Finder, from any app.</h2><p data-t="d2">Visor slides up from the bottom of the screen and leaves when you are done.</p><div class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>`</kbd></div></div>
+</div></div>
+<div class="fm-page">
+<section><h2 data-t="m0">The small things, too.</h2><ul class="fm-list" id="more"><li><b>Cut and paste files</b><span>⌘X, then ⌘V. Also in the right-click menu.</span></li><li><b>Copy a path</b><span>As a path, URL, HFS path, Windows path or name.</span></li><li><b>New tabs open here</b><span>A new tab starts in the folder you are looking at.</span></li><li><b>Reopen a closed tab</b><span>⇧⌘T, up to the last 30.</span></li><li><b>Color in the sidebar</b><span>Real folder icons in place of gray symbols.</span></li><li><b>Know when there is an update</b><span>It asks GitHub once a day. You can turn this off.</span></li><li><b>Progress in the Dock</b><span>See how far a copy has come without finding its window.</span></li></ul></section>
+<section><div class="fm-two"><div><h2 data-t="s1">Turn off what you don’t need.</h2><p style="margin-top:1.1em;color:#cfc8b9" data-t="s2">Each feature has its own switch. The interface comes in English, Korean, Japanese, Simplified Chinese and Spanish.</p></div><img id="shot" src="settings-en.png" width="1120" height="1044" loading="lazy" alt="Finder Mate Settings"></div></section>
+<section><h2 data-t="w1">Why it exists</h2><p data-t="w2">TotalFinder’s makers announced the end of its development in 2021, and it no longer works properly on macOS 27.2. Finder Mate was written from scratch to bring back the parts we used every day. It is not affiliated with BinaryAge or Apple.</p><img class="fm-shot" src="tabs.png" width="1600" height="640" loading="lazy" alt="Finder with Finder Mate: tabs and colored labels"></section>
+<section class="fm-warn" id="before"><h2 data-t="x1">Read this before you install.</h2><p data-t="x2">Finder Mate runs inside Finder, and macOS allows that only with some protections turned off.</p><ul id="warn"><li>System Integrity Protection and library validation must be off. This lowers the security of your whole Mac, not just Finder.</li><li>It is tested on one Mac, with macOS 27.2 and Finder 1865.1.20. With any other Finder version it stays out.</li><li>Do not use it on a work Mac or one with data you cannot lose. Back up first.</li></ul></section>
+<section id="install"><h2 data-t="i1">Build and install</h2><p data-t="i2">You need Xcode and an Apple Development certificate. These commands build it. The guide has the remaining steps: security settings, copying it into place, permissions and removal.</p><div class="fm-code"><pre tabindex="0">git clone https://github.com/leeyc09/finder-mate.git
+cd finder-mate
+./build.sh && ./inside/build.sh && ./inside/build.sh payload</pre><button type="button" id="copy" data-t="cp">Copy</button></div><div class="act"><a class="fm-btn" id="guide" href="https://github.com/leeyc09/finder-mate#readme" data-t="gd">Open the full guide</a><a class="fm-link" href="https://github.com/sponsors/leeyc09" data-t="sp">Support on GitHub Sponsors</a></div></section>
+<footer class="fm-foot"><p data-t="ft">GPL-3.0. TotalFinder is a name of BinaryAge. Finder and macOS are trademarks of Apple Inc.</p></footer>
+</div></main>
+<script>
+/* All words of the page. Another language: add it here, and a README for it. */
+const CONTENT={
+en:{name:'English',readme:'',nav:'Install',side:['Applications','Downloads','Desktop','Documents'],wins:['Projects','Photos','Downloads','Invoices','Music'],rows:['Briefs','Design','Roadmap.md','Notes.md','Source','Budget.csv','Tests'],
+more:[['Cut and paste files','⌘X, then ⌘V. Also in the right-click menu.'],['Copy a path','As a path, URL, HFS path, Windows path or name.'],['New tabs open here','A new tab starts in the folder you are looking at.'],['Reopen a closed tab','⇧⌘T, up to the last 30.'],['Color in the sidebar','Real folder icons in place of gray symbols.'],['Know when there is an update','It asks GitHub once a day. You can turn this off.'],['Progress in the Dock','See how far a copy has come without finding its window.']],
+warn:['System Integrity Protection and library validation must be off. This lowers the security of your whole Mac, not just Finder.','It is tested on one Mac, with macOS 27.2 and Finder 1865.1.20. With any other Finder version it stays out.','Do not use it on a work Mac or one with data you cannot lose. Back up first.'],copied:'Copied'},
+ko:{name:'한국어',readme:'blob/main/README.ko.md',nav:'설치',side:['응용 프로그램','다운로드','데스크탑','문서'],wins:['프로젝트','여행 사진','다운로드','영수증','음악'],rows:['기획서','디자인','로드맵.md','메모.md','소스','예산.csv','테스트'],
+h:'흩어진 창을 탭 하나로.',sub:'Finder Mate는 지금 쓰는 Finder에 탭과 듀얼 모드, 색상 라벨을 더합니다.',get:'GitHub에서 받기',before:'설치 전에 읽기',req:'무료 오픈소스. Apple Silicon, macOS 27.2.',
+a1:'폴더마다 제자리가 있습니다.',a2:'탭을 끌어 순서를 바꾸거나 새 창으로 떼어 내세요. Finder를 다시 켜도 탭이 돌아옵니다.',b1:'멀리서도 보이는 태그.',b2:'작은 점 대신 줄 전체에 태그 색을 칠합니다. 목록, 컬럼, 아이콘 보기와 데스크탑에서 됩니다.',c1:'두 폴더를 나란히.',c2:'창 하나를 둘로 나눠 파일을 바로 옮기세요. 다시 누르면 하나로 합쳐집니다.',d1:'어느 앱에서든 Finder를.',d2:'Visor가 화면 아래에서 올라오고, 다 쓰면 내려갑니다.',
+m0:'작은 불편도 덜었습니다.',more:[['파일 잘라내기','⌘X 다음 ⌘V. 오른쪽 클릭 메뉴에도 있습니다.'],['경로 복사','경로, URL, HFS, Windows 경로, 이름.'],['보던 폴더에서 새 탭','새 탭이 지금 보고 있는 폴더로 열립니다.'],['닫은 탭 다시 열기','⇧⌘T. 최근 30개까지.'],['사이드바에 색을','회색 기호 대신 실제 폴더 아이콘.'],['업데이트 알림','하루에 한 번 GitHub에서 확인합니다. 끌 수 있습니다.'],['Dock에 진행 막대','복사 창을 찾지 않아도 얼마나 됐는지 보입니다.']],
+s1:'필요 없는 기능은 끄세요.',s2:'기능마다 스위치가 따로 있습니다. 화면은 한국어, 영어, 일본어, 중국어 간체, 스페인어로 볼 수 있습니다.',w1:'왜 만들었나요',w2:'TotalFinder는 2021년에 개발 종료가 발표됐고, macOS 27.2에서는 제대로 작동하지 않습니다. 매일 쓰던 기능을 되찾으려고 처음부터 다시 만들었습니다. BinaryAge나 Apple과는 관계없습니다.',
+x1:'설치하기 전에 꼭 읽어 주세요.',x2:'Finder Mate는 Finder 안에서 작동합니다. macOS는 보안 기능 일부를 꺼야만 이를 허용합니다.',warn:['시스템 무결성 보호(SIP)와 라이브러리 검증을 꺼야 합니다. Finder만이 아니라 Mac 전체의 보안이 낮아집니다.','Mac 한 대에서 macOS 27.2와 Finder 1865.1.20으로 시험했습니다. 다른 Finder 버전에서는 작동하지 않습니다.','회사 Mac이나 중요한 자료가 있는 Mac에는 쓰지 마세요. 먼저 백업해 주세요.'],
+i1:'빌드하고 설치하기',i2:'Xcode와 Apple Development 인증서가 필요합니다. 아래 명령은 빌드까지입니다. 보안 설정, 설치 위치로 복사하기, 권한, 지우는 방법은 안내서에 있습니다.',cp:'복사',copied:'복사됨',gd:'전체 안내 보기',sp:'GitHub Sponsors로 후원하기',ft:'GPL-3.0. TotalFinder는 BinaryAge의 이름이고, Finder와 macOS는 Apple Inc.의 상표입니다.'},
+ja:{name:'日本語',readme:'blob/main/README.ja.md',nav:'インストール',side:['アプリケーション','ダウンロード','デスクトップ','書類'],wins:['プロジェクト','旅行の写真','ダウンロード','領収書','音楽'],rows:['企画書','デザイン','計画.md','メモ.md','ソース','予算.csv','テスト'],
+h:'散らばった窓を、ひとつのタブ列に。',sub:'Finder Mateは、いつものFinderにタブ、デュアルモード、カラーラベルを加えます。',get:'GitHubで入手',before:'インストール前に読む',req:'無料のオープンソース。Appleシリコン、macOS 27.2。',
+a1:'フォルダに、いつもの場所を。',a2:'タブはドラッグで並べ替え、外に出せば新しいウインドウに。Finderを再起動してもタブは戻ります。',b1:'離れていても見えるタグ。',b2:'小さな点ではなく、行全体がタグの色に。リスト、カラム、アイコン表示、デスクトップで使えます。',c1:'2つのフォルダを横に並べて。',c2:'1つのウインドウを2つに分けて、ファイルをそのまま移動。もう一度押すと元に戻ります。',d1:'どのアプリからでもFinderを。',d2:'Visorが画面の下から現れ、使い終わると隠れます。',
+m0:'小さな不便も、減らしました。',more:[['ファイルのカット','⌘Xのあと⌘V。右クリックメニューにもあります。'],['パスをコピー','パス、URL、HFS、Windowsパス、名前。'],['見ている場所で新規タブ','新規タブは今のフォルダで開きます。'],['閉じたタブを再度開く','⇧⌘T。直近30個まで。'],['サイドバーに色を','グレーの記号の代わりに本物のフォルダアイコン。'],['アップデートのお知らせ','1日1回GitHubで確認します。オフにもできます。'],['Dockに進行状況','コピーのウインドウを探さなくても進み具合がわかります。']],
+s1:'使わない機能はオフに。',s2:'機能ごとにスイッチがあります。表示は日本語、英語、韓国語、簡体字中国語、スペイン語に対応しています。',w1:'作った理由',w2:'TotalFinderは2021年に開発終了が発表され、macOS 27.2では正しく動きません。毎日使っていた機能を取り戻すため、一から書き直しました。BinaryAgeおよびAppleとは関係ありません。',
+x1:'インストールの前に、必ずお読みください。',x2:'Finder MateはFinderの中で動作します。macOSでは、一部の保護機能をオフにしないと動作しません。',warn:['システム整合性保護（SIP）とライブラリ検証をオフにする必要があります。Finderだけでなく、Mac全体の安全性が下がります。','1台のMacで、macOS 27.2とFinder 1865.1.20を使って確認しました。ほかのFinderのバージョンでは動作しません。','仕事用のMacや大切なデータのあるMacでは使わないでください。先にバックアップを取ってください。'],
+i1:'ビルドとインストール',i2:'XcodeとApple Development証明書が必要です。下のコマンドはビルドまでです。セキュリティ設定、所定の場所へのコピー、許可、削除方法はガイドにあります。',cp:'コピー',copied:'コピーしました',gd:'ガイドを読む',sp:'GitHub Sponsorsで支援',ft:'GPL-3.0。TotalFinderはBinaryAgeの名称、FinderとmacOSはApple Inc.の商標です。'},
+'zh-Hans':{name:'简体中文',readme:'blob/main/README.zh-Hans.md',nav:'安装',side:['应用程序','下载','桌面','文稿'],wins:['项目','旅行照片','下载','发票','音乐'],rows:['策划','设计','路线图.md','备忘.md','源代码','预算.csv','测试'],
+h:'散落的窗口，收成一排标签页。',sub:'Finder Mate 为你正在用的 Finder 加上标签页、双栏模式和彩色标签。',get:'前往 GitHub 获取',before:'安装前必读',req:'免费开源。Apple 芯片，macOS 27.2。',
+a1:'每个文件夹都有自己的位置。',a2:'拖移标签页即可排序，拖出来就是新窗口。Finder 重新启动后，标签页会回来。',b1:'远远就能看见的标签。',b2:'不再只是一个小圆点，整行都会填上标签颜色。列表、分栏、图标显示和桌面都可用。',c1:'两个文件夹，并排显示。',c2:'把一个窗口分成两半，直接移动文件。再按一次即可合并。',d1:'在任何 App 中打开 Finder。',d2:'Visor 从屏幕底部滑出，用完即收起。',
+m0:'小麻烦，也一并解决。',more:[['剪切文件','⌘X，然后 ⌘V。右键菜单里也有。'],['拷贝路径','路径、URL、HFS、Windows 路径或名称。'],['在当前位置新建标签页','新标签页会打开正在查看的文件夹。'],['重新打开关闭的标签页','⇧⌘T，最多保留最近 30 个。'],['彩色边栏','用真正的文件夹图标代替灰色符号。'],['更新提醒','每天到 GitHub 检查一次，可以关闭。'],['程序坞进度条','不用找拷贝窗口，也能看到进度。']],
+s1:'用不到的功能，关掉就好。',s2:'每项功能都有单独的开关。界面支持简体中文、英文、韩文、日文和西班牙文。',w1:'为什么要做它',w2:'TotalFinder 已于 2021 年宣布停止开发，在 macOS 27.2 上也无法正常使用。为了找回每天都在用的功能，我们从头重写了它。本项目与 BinaryAge 和 Apple 无关。',
+x1:'安装前，请务必阅读。',x2:'Finder Mate 在 Finder 内部运行，而 macOS 只有在关闭部分保护功能后才允许这样做。',warn:['必须关闭系统完整性保护（SIP）和库验证。这会降低整台 Mac 的安全性，而不只是 Finder。','只在一台 Mac 上测试过，环境为 macOS 27.2 和 Finder 1865.1.20。其他 Finder 版本无法使用。','请勿在工作用 Mac 或存有重要数据的 Mac 上使用。请先备份。'],
+i1:'构建与安装',i2:'需要 Xcode 和 Apple Development 证书。以下命令只完成构建。安全设置、拷贝到安装位置、权限和移除方法都在指南中。',cp:'拷贝',copied:'已拷贝',gd:'查看完整指南',sp:'通过 GitHub Sponsors 支持',ft:'GPL-3.0。TotalFinder 是 BinaryAge 的名称，Finder 和 macOS 是 Apple Inc. 的商标。'},
+es:{name:'Español',readme:'blob/main/README.es.md',nav:'Instalar',side:['Aplicaciones','Descargas','Escritorio','Documentos'],wins:['Proyectos','Fotos','Descargas','Facturas','Música'],rows:['Propuestas','Diseño','Plan.md','Notas.md','Código','Gastos.csv','Pruebas'],
+h:'Ventanas sueltas, una fila de pestañas.',sub:'Finder Mate añade pestañas, modo dual y etiquetas de color al Finder que ya usas.',get:'Obtener en GitHub',before:'Leer antes de instalar',req:'Gratis y de código abierto. Chip de Apple, macOS 27.2.',
+a1:'Cada carpeta en su sitio.',a2:'Arrastra las pestañas para ordenarlas o sácalas a una ventana nueva. Al reiniciar Finder, vuelven.',b1:'Etiquetas que se ven de lejos.',b2:'El color llena toda la fila, no solo un punto. Funciona en lista, columnas, iconos y en el escritorio.',c1:'Dos carpetas, lado a lado.',c2:'Divide una ventana en dos y mueve archivos directamente. Pulsa otra vez para unirla.',d1:'Finder, desde cualquier app.',d2:'Visor sube desde la parte inferior de la pantalla y se va cuando terminas.',
+m0:'También los pequeños detalles.',more:[['Cortar archivos','⌘X y luego ⌘V. También en el menú contextual.'],['Copiar una ruta','Como ruta, URL, HFS, ruta de Windows o nombre.'],['Pestañas nuevas aquí mismo','Se abren en la carpeta que estás viendo.'],['Reabrir una pestaña','⇧⌘T, hasta las últimas 30.'],['Color en la barra lateral','Iconos de carpeta reales en lugar de símbolos grises.'],['Aviso de actualizaciones','Consulta GitHub una vez al día. Se puede desactivar.'],['Progreso en el Dock','Mira cuánto falta sin buscar la ventana de copia.']],
+s1:'Desactiva lo que no uses.',s2:'Cada función tiene su propio interruptor. Disponible en español, inglés, coreano, japonés y chino simplificado.',w1:'Por qué existe',w2:'Los creadores de TotalFinder anunciaron el fin de su desarrollo en 2021, y ya no funciona bien en macOS 27.2. Finder Mate se escribió desde cero para recuperar lo que usábamos a diario. No está afiliado a BinaryAge ni a Apple.',
+x1:'Lee esto antes de instalar.',x2:'Finder Mate funciona dentro de Finder, y macOS solo lo permite con algunas protecciones desactivadas.',warn:['Hay que desactivar la protección de integridad del sistema (SIP) y la validación de bibliotecas. Esto reduce la seguridad de todo el Mac, no solo de Finder.','Se ha probado en un solo Mac, con macOS 27.2 y Finder 1865.1.20. Con otra versión de Finder no se carga.','No lo uses en un Mac de trabajo ni con datos que no puedas perder. Haz antes una copia de seguridad.'],
+i1:'Compilar e instalar',i2:'Necesitas Xcode y un certificado Apple Development. Estos comandos solo lo compilan. La guía explica el resto: ajustes de seguridad, copia a su sitio, permisos y desinstalación.',cp:'Copiar',copied:'Copiado',gd:'Abrir la guía completa',sp:'Apoyar en GitHub Sponsors',ft:'GPL-3.0. TotalFinder es un nombre de BinaryAge. Finder y macOS son marcas de Apple Inc.'}};
+document.documentElement.classList.add('js');
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],REPO='https://github.com/leeyc09/finder-mate/';
+$$('[data-t]').forEach(e=>CONTENT.en[e.dataset.t]??=e.textContent);
+const V=k=>`var(--${k})`,TAGS=['red','purple','orange',,'blue','yellow','green'],DOT=['blue','green','orange','red','purple'];
+const scene=$('.im-scene');let wins=[],visor,rows=[],beam,shades=[];
+function build(c){
+  const side=c.side.map(s=>`<p><i class="im-f"></i>${s}</p>`).join(''),row=(r,i,t)=>`<div class="im-row" ${t?`style="--c:${V(t)}"`:''}><i class="im-f"></i><span>${r}</span><u>${t?'●':''}</u></div>`;
+  scene.innerHTML=c.wins.map((n,k)=>`<div class="im-win"><div class="im-tab"><i style="--c:${V(DOT[k])}"></i>${n}</div><div class="im-body"><div class="im-side"><div class="im-dots"><i style="--c:var(--red)"></i><i style="--c:var(--yellow)"></i><i style="--c:var(--green)"></i></div>${side}</div><div class="im-main"><h4>${n}</h4>${(k?c.rows.slice(k).concat(c.rows.slice(0,k)).slice(0,6):c.rows).map((r,i)=>row(r,i,k?0:TAGS[i])).join('')}</div><div class="im-beam"></div><div class="im-shade"></div></div></div>`).join('')+`<div class="im-visor"><div class="im-tab"><i style="--c:var(--lamp)"></i>Visor</div><div class="im-main"><h4>${c.wins[2]}</h4>${c.rows.map((r,i)=>row(r,i,0)).join('')}</div></div>`;
+  wins=$$('.im-win');visor=$('.im-visor');rows=$$('.im-row',wins[0]);beam=$('.im-beam',wins[0]);shades=$$('.im-shade');
+}
+function speak(l){
+  const c={...CONTENT.en,...CONTENT[l]};document.documentElement.lang=l;$$('[data-t]').forEach(e=>e.textContent=c[e.dataset.t]);
+  $('#more').innerHTML=c.more.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('');$('#warn').innerHTML=c.warn.map(x=>`<li>${x}</li>`).join('');
+  $('#shot').src=`settings-${l}.png`;$('#guide').href=REPO+(c.readme||'#readme');$('#lang').value=l;build(c);draw(progress);
+}
+/* journey */
+const wrapper=$('.im-wrapper'),copies=$$('.im-copy'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),STOPS=[0,.3,.52,.74,1];
+const START=[[-.01,.04,60,-7,-15,-3],[.36,-.44,-300,12,-24,7],[-.08,-.66,-380,10,16,-6],[.42,.5,-160,-16,-18,-9],[.02,.78,-260,-14,18,7]];
+let progress=0,last=0,visible=false,running=false,fresh=true,px=0,py=0,mx=0,my=0;
+const clamp=x=>Math.min(1,Math.max(0,x)),span=(p,a,b)=>{const t=clamp((p-a)/(b-a));return t*t*t*(t*(6*t-15)+10)},mix=(a,b,t)=>a+(b-a)*t;
+const SHOW=[[-1,.125],[.195,.36],[.44,.58],[.67,.79],[.9,2]];
+function draw(p){
+  if(!wins.length)return;const phone=innerWidth<=820&&innerHeight>520,W=wins[0].offsetWidth,dual=span(p,.6,.7)*(1-span(p,.8,.86)),down=span(p,.8,.9),up=span(p,.83,.93),slot=wins[0].firstChild.offsetWidth*1.02;
+  wins.forEach((w,k)=>{
+    const s=START[k],t=span(p,.1+(4-k)*.018,.2+(4-k)*.018),lift=Math.sin(t*Math.PI)*.16,right=k===1;
+    let x=mix(s[0]*(phone?.62:1),0,t)*W*1.25,y=mix(s[1]*(phone?.7:1),0,t)*W*.72-lift*W,z=mix(s[2],-k*5,t),a=mix(s[3],3,t),b=mix(s[4],-9,t),r=mix(s[5],0,t),sc=1;
+    const d=dual;x+=(right?1:-1)*d*W*(phone?.235:.262);sc=mix(1,phone?.47:.52,d);b=mix(b,right?-14:8,d);if(right)z=mix(z,2,d);
+    z-=down*700;y+=down*W*(phone?1.15:-.22);a+=down*26;
+    const float=1-t;y+=Math.sin(last/1400+k*1.7)*6*float*(reduced.matches?0:1);
+    w.style.transform=`translate3d(${x}px,${y}px,${z}px) rotateX(${a-my*4}deg) rotateY(${b+mx*6}deg) rotateZ(${r}deg) scale(${sc})`;w.style.zIndex=10-k;
+    const seat=k===0?0:right?mix(1,0,d):mix(k,k-1,d);w.firstChild.style.transform=`translateX(${seat*t*slot}px)`;w.firstChild.style.filter=`brightness(${mix(1,k===0||right&&d>.5?1:.72,t)})`;
+    shades[k].style.opacity=clamp((k?.22*(1-t):0)+down*.55);
+    w.style.visibility=phone&&k>2&&t>.99&&!d&&k*slot>W-slot*.6?'hidden':'visible';
+  });
+  const sweep=span(p,.38,.48);rows.forEach((r,i)=>r.style.setProperty('--on',span(sweep,.1+i*.09,.38+i*.09)));beam.style.transform=`translateX(${mix(-120,360,sweep)}%) skewX(-14deg)`;beam.style.opacity=Math.sin(sweep*Math.PI);
+  visor.parentNode.parentNode.style.setProperty('--up',up);visor.style.transform=`translateY(${mix(118,0,up)}%)`;
+  copies.forEach((c,i)=>{const[a,b]=SHOW[i],e=.035,inn=i?span(p,a-e,a):1,out=i<4?span(p,b,b+e):0,on=inn>0&&out<1;c.style.visibility=on?'visible':'hidden';const high=c.hasAttribute('data-high');
+    c.style.top=high?'15svh':phone?'auto':'50%';c.style.bottom=high?'auto':'';c.style.transform=high||phone?'':'translateY(-50%)';c.style.clipPath=`inset(-10% -10% ${(1-inn)*110-10}% -10%)`;if(out)c.style.clipPath=`inset(${out*110-10}% -10% -10% -10%)`});
+}
+function frame(now){
+  if(!visible){running=false;return}
+  const r=wrapper.getBoundingClientRect(),target=clamp(-r.top/Math.max(1,r.height-innerHeight)),dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+  if(reduced.matches)progress=STOPS.reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a);else if(fresh)progress=target;else progress+=(target-progress)*(1-Math.exp(-7*dt));
+  fresh=false;const k=reduced.matches?0:1-Math.exp(-5*dt);mx+=(px-mx)*k;my+=(py-my)*k;draw(progress);requestAnimationFrame(frame);
+}
+new IntersectionObserver(([e])=>{visible=e.isIntersecting;$('.fm-top').classList.toggle('past',!visible);if(visible&&!running){running=fresh=true;last=performance.now();requestAnimationFrame(frame)}}).observe(wrapper);
+if(matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5},{passive:true});
+$('#lang').innerHTML=Object.entries(CONTENT).map(([k,c])=>`<option value="${k}" lang="${k}">${c.name}</option>`).join('');
+const pick=l=>Object.keys(CONTENT).find(k=>l===k||l.split('-')[0]===k.split('-')[0]);
+$('#lang').onchange=e=>{const u=new URL(location);u.searchParams.set('lang',e.target.value);history.replaceState(null,'',u);speak(e.target.value)};
+$('#copy').onclick=async e=>{try{await navigator.clipboard.writeText($('pre').textContent);const c={...CONTENT.en,...CONTENT[document.documentElement.lang]};e.target.textContent=c.copied;setTimeout(()=>e.target.textContent=c.cp,1600)}catch{getSelection().selectAllChildren($('pre'))}};
+speak(pick(new URLSearchParams(location.search).get('lang')||'')||[...navigator.languages].map(pick).find(Boolean)||'en');
+</script>
+</body>
+</html>

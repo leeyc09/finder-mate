@@ -6,8 +6,8 @@ set -e; cd "$(dirname "$0")"; mkdir -p build
 ID=$(security find-identity -v -p codesigning | awk '/Apple Development/{print $2; exit}'); [ -n "$ID" ] || { echo "no development certificate"; exit 1; }
 F="-arch arm64e -mmacosx-version-min=14.0 -fobjc-arc -framework Cocoa -Wall -Wno-arc-performSelector-leaks -Wno-undeclared-selector -Wno-four-char-constants -fvisibility=hidden"
 H='<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>'
-S=b$(date +%m%d%H%M%S); B=build/FinderMatePayload.bundle; rm -rf $B; mkdir -p $B/Contents/MacOS     # a new class name each time, so that old and new can meet in one Finder
-clang $F -bundle -DFM_CLASS=FMPayload_$S Payload.m -framework QuartzCore -o $B/Contents/MacOS/FinderMatePayload
+S=b$(date +%m%d%H%M%S); B=build/FinderMatePayload.bundle; rm -rf $B; mkdir -p $B/Contents/MacOS $B/Contents/Resources; cp -R ../lang/*.lproj $B/Contents/Resources     # a new class name each time, so that old and new can meet in one Finder
+clang $F -bundle -DFM_CLASS=FMPayload_$S '-DFM_NAME="FMPayload_'$S'"' Payload.m -framework QuartzCore -o $B/Contents/MacOS/FinderMatePayload
 echo "$H<key>CFBundleIdentifier</key><string>local.findermate.payload</string><key>CFBundleName</key><string>FinderMatePayload</string><key>CFBundleExecutable</key><string>FinderMatePayload</string><key>CFBundlePackageType</key><string>BNDL</string><key>CFBundleVersion</key><string>1</string><key>NSPrincipalClass</key><string>FMPayload_$S</string></dict></plist>" > $B/Contents/Info.plist
 codesign --force --sign "$ID" $B 2>/dev/null
 TEAM=$(codesign -dvv $B 2>&1 | sed -n "s/^TeamIdentifier=//p")
