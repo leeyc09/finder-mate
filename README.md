@@ -53,7 +53,7 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 | 경로 복사 | 오른쪽 클릭 → 경로 복사. 경로, URL, HFS, Windows, 이름 |
 | 색상 라벨 | 태그 색을 파일 이름에 칠함 |
 | 컬러 사이드바 | 사이드바 기호를 실제 폴더 아이콘으로 바꿈 |
-| Visor | `⌃⌥`` ` ``. 어느 앱에서든 화면 아래에서 Finder가 올라옴 |
+| Visor | <kbd>⌃⌥&#96;</kbd>. 어느 앱에서든 화면 아래에서 Finder가 올라옴 |
 | Dock 진행 막대 | 파일을 복사할 때 Dock의 Finder 아이콘에 표시 |
 
 ### 듀얼 모드
@@ -68,7 +68,7 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 ### 설정
 <img src="docs/settings.png" width="520" alt="설정 화면">
 
-메뉴 막대의 Finder Mate 아이콘에서 **설정…**을 고르거나, 앱을 한 번 더 열면 나옵니다.
+메뉴 막대의 Finder Mate 아이콘에서 <b>설정…</b>을 고르거나, 앱을 한 번 더 열면 나옵니다.
 
 ## 설치
 
