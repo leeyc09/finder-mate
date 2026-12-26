@@ -6,11 +6,16 @@
 
 macOS Finder에 **탭 막대, 듀얼 모드, 색상 라벨, Visor, 잘라내기, 경로 복사**를 더해 주는 앱입니다.
 
+> [!WARNING]
+> **설치 전에:** **macOS의 보안 기능(SIP, 라이브러리 검증)을 꺼야** 하며, 그만큼 Mac 전체의 보안이 낮아집니다. Apple Silicon과 Finder `1865.1.20`(macOS 27.2)에서만 작동하고, Apple의 공증을 받지 않았으며, Mac 한 대에서만 시험했습니다. [자세히](#️-설치-전에-꼭-읽어-주세요)
+
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
 **[소개 사이트](https://leeyc09.github.io/finder-mate/?lang=ko)**
 
-![탭과 색상 라벨](docs/tabs.png)
+![탭, 색상 라벨, 듀얼 모드, 파일 이동, Visor 시연](docs/demo.gif)
+
+[동영상으로 보기](https://leeyc09.github.io/finder-mate/demo.mp4)
 
 ## 왜 만들었나요?
 
@@ -102,6 +107,12 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 ### 2. 설치하기
 
 **내려받기 (Xcode 필요 없음).** [최신 릴리스](https://github.com/leeyc09/finder-mate/releases/latest)에서 `FinderMate-<버전>.zip`을 받아 풉니다. 터미널에 `bash`와 빈칸 하나를 입력하고, 폴더 안의 `install.sh`를 터미널 창으로 끌어다 놓은 뒤 Return을 누릅니다. 자세한 순서는 함께 든 **Read Me First.html**에 5개 언어로 있습니다.
+
+받은 파일을 먼저 확인하려면, 이 명령의 결과가 릴리스 노트의 SHA-256과 같은지 비교하세요.
+
+```bash
+shasum -a 256 ~/Downloads/FinderMate-*.zip
+```
 
 Apple의 공증을 받지 않은 파일이라 macOS가 막습니다. 설치 스크립트가 이를 설명하고, 차단을 풀기 전에 먼저 물어봅니다.
 
@@ -202,6 +213,10 @@ git pull && ./install.sh
 - 모니터 두 대와 전체 화면 앱 위의 Visor는 시험하지 않음
 
 동작 원리와 개발 기록은 [SPEC.md](SPEC.md)에 있습니다.
+
+## 의견 보내기
+
+설치가 됐나요, 안 됐나요? [설치 결과](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml)를 알려 주세요. [버그](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml)와 [번역 수정](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml)도 받습니다. 코드는 [CONTRIBUTING.md](CONTRIBUTING.md), 보안 문제는 [SECURITY.md](SECURITY.md)를 봐 주세요.
 
 ## 후원
 

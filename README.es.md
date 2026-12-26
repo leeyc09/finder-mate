@@ -6,11 +6,16 @@
 
 Finder Mate añade a Finder, en macOS, una **barra de pestañas, modo dual, etiquetas de color, Visor, cortar y pegar, y copia de rutas**.
 
+> [!WARNING]
+> **Antes de instalar:** hay que **desactivar funciones de seguridad de macOS (SIP y la validación de bibliotecas)**, lo que reduce la seguridad de todo el Mac. Solo funciona con chip de Apple y Finder `1865.1.20` (macOS 27.2), no está notarizado por Apple y se ha probado en un solo Mac. [Más información](#️-lee-esto-antes-de-instalar)
+
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
 **[Sitio web](https://leeyc09.github.io/finder-mate/?lang=es)**
 
-![Pestañas y etiquetas de color](docs/tabs.png)
+![Pestañas, etiquetas de color, modo dual, mover archivos y Visor](docs/demo.gif)
+
+[Verlo en vídeo](https://leeyc09.github.io/finder-mate/demo.mp4)
 
 ## Por qué existe
 
@@ -102,6 +107,12 @@ El Mac de pruebas tiene los tres ajustes siguientes. No he comprobado si bastar�
 ### 2. Instalar
 
 **Descarga (sin Xcode).** Obtén `FinderMate-<versión>.zip` en la [última versión](https://github.com/leeyc09/finder-mate/releases/latest) y ábrelo. En Terminal, escribe `bash` y un espacio, arrastra `install.sh` desde la carpeta a la ventana y pulsa Intro. **Read Me First.html** explica los pasos en cinco idiomas.
+
+Para comprobar antes la descarga, compara el resultado de este comando con el SHA-256 de las notas de la versión:
+
+```bash
+shasum -a 256 ~/Downloads/FinderMate-*.zip
+```
 
 La descarga no está notarizada por Apple, así que macOS la bloquea. El instalador lo explica y pregunta antes de quitar el bloqueo.
 
@@ -202,6 +213,10 @@ Compila e instala la versión nueva, y Finder cambia a ella al instante. El scri
 - No se ha probado con dos pantallas ni Visor sobre apps a pantalla completa
 
 [SPEC.md](SPEC.md) (en coreano) explica cómo funciona y cómo se hizo.
+
+## Opiniones
+
+¿Ha funcionado o no? Envía el [resultado de la instalación](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml). También puedes avisar de un [error](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml) o corregir una [traducción](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml). Para el código, consulta [CONTRIBUTING.md](CONTRIBUTING.md); para problemas de seguridad, [SECURITY.md](SECURITY.md).
 
 ## Apoyo
 

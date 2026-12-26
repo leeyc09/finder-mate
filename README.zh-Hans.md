@@ -6,11 +6,16 @@
 
 Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标签、Visor、剪切粘贴和拷贝路径**。
 
+> [!WARNING]
+> **安装之前：** **必须关闭 macOS 的安全功能（SIP 和库验证）**，这会降低整台 Mac 的安全性。仅适用于 Apple 芯片和 Finder `1865.1.20`（macOS 27.2），未经 Apple 公证，只在一台 Mac 上测试过。[了解详情](#️-安装前请务必阅读)
+
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
 **[介绍网站](https://leeyc09.github.io/finder-mate/?lang=zh-Hans)**
 
-![标签页与彩色标签](docs/tabs.png)
+![标签页、彩色标签、双栏模式、移动文件和 Visor](docs/demo.gif)
+
+[观看视频](https://leeyc09.github.io/finder-mate/demo.mp4)
 
 ## 为什么要做它
 
@@ -102,6 +107,12 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 ### 2. 安装 App
 
 **下载（无需 Xcode）。** 从[最新版本](https://github.com/leeyc09/finder-mate/releases/latest)下载 `FinderMate-<版本>.zip` 并解压。在终端中输入 `bash` 和一个空格，把文件夹中的 `install.sh` 拖到窗口中，然后按 Return。随附的 **Read Me First.html** 以五种语言说明了详细步骤。
+
+如需先检查下载的文件，请将此命令的结果与版本说明中的 SHA-256 比较：
+
+```bash
+shasum -a 256 ~/Downloads/FinderMate-*.zip
+```
 
 下载版未经 Apple 公证，因此会被 macOS 阻止。安装脚本会说明这一点，并在解除阻止前先询问。
 
@@ -202,6 +213,10 @@ git pull && ./install.sh
 - 双显示器，以及在全屏 App 上方使用 Visor，均未测试
 
 工作原理和开发记录见 [SPEC.md](SPEC.md)（韩文）。
+
+## 反馈
+
+安装成功了吗？无论成功与否，都欢迎提交[安装结果](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml)。也可以报告[错误](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml)或[修正翻译](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml)。代码贡献请看 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题请看 [SECURITY.md](SECURITY.md)。
 
 ## 支持
 

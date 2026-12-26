@@ -6,11 +6,16 @@
 
 macOSのFinderに**タブバー、デュアルモード、カラーラベル、Visor、カット＆ペースト、パスのコピー**を加えるアプリです。
 
+> [!WARNING]
+> **インストールの前に：** **macOSの保護機能（SIPとライブラリ検証）をオフにする必要があり**、Mac全体の安全性が下がります。AppleシリコンとFinder `1865.1.20`（macOS 27.2）でのみ動作し、Appleの公証は受けておらず、確認したMacは1台だけです。[詳しく](#️-インストール前に必ずお読みください)
+
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
 **[紹介サイト](https://leeyc09.github.io/finder-mate/?lang=ja)**
 
-![タブとカラーラベル](docs/tabs.png)
+![タブ、カラーラベル、デュアルモード、ファイルの移動、Visor](docs/demo.gif)
+
+[動画で見る](https://leeyc09.github.io/finder-mate/demo.mp4)
 
 ## 作った理由
 
@@ -102,6 +107,12 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 ### 2. インストールする
 
 **ダウンロード（Xcode不要）。** [最新リリース](https://github.com/leeyc09/finder-mate/releases/latest)から`FinderMate-<バージョン>.zip`を入手して展開します。ターミナルに`bash`と半角スペースを入力し、フォルダ内の`install.sh`をウインドウにドラッグしてReturnを押します。詳しい手順は同梱の**Read Me First.html**に5言語で書かれています。
+
+ダウンロードしたファイルを先に確認するには、このコマンドの結果をリリースノートのSHA-256と比べてください。
+
+```bash
+shasum -a 256 ~/Downloads/FinderMate-*.zip
+```
 
 Appleの公証を受けていないため、macOSがブロックします。スクリプトがそのことを説明し、解除する前に確認します。
 
@@ -202,6 +213,10 @@ git pull && ./install.sh
 - 2台のディスプレイと、フルスクリーンアプリの上でのVisorは未確認
 
 しくみと開発の記録は[SPEC.md](SPEC.md)（韓国語）にあります。
+
+## ご意見
+
+インストールできましたか？ できなかった場合も、[結果](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml)をお知らせください。[バグ](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml)や[翻訳の修正](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml)も歓迎します。コードについては[CONTRIBUTING.md](CONTRIBUTING.md)、セキュリティの問題は[SECURITY.md](SECURITY.md)をご覧ください。
 
 ## 支援
 

@@ -1,0 +1,60 @@
+name: Installation report / 설치 결과
+description: It worked, or it did not. Both help. / 성공도 실패도 모두 도움이 됩니다.
+title: "[Install] "
+labels: ["install report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Finder Mate has been tested on one Mac so far, so every report counts. Write in any language.
+        지금까지 Mac 한 대에서만 시험해서 결과 하나하나가 소중합니다. 어느 언어로 쓰셔도 됩니다.
+
+        **This page is public.** Remove names, folder names and anything private. / **공개되는 글입니다.** 이름, 폴더 이름 등 개인 정보는 지워 주세요.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result / 결과
+      options:
+        - It works / 잘 됩니다
+        - Installed, but something does not work / 설치는 됐지만 안 되는 것이 있습니다
+        - The installation failed / 설치하지 못했습니다
+        - The installer said this Mac is not supported / 지원하지 않는 Mac이라고 나왔습니다
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Finder Mate version / Finder Mate 버전
+      placeholder: 0.3.1
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How you installed it / 설치 방법
+      options:
+        - Download (zip) / 내려받기 (zip)
+        - Built from source / 소스에서 빌드
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac model and chip / Mac 모델과 칩
+      placeholder: MacBook Air, M3
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Result of the check / 확인 결과
+      description: |
+        In Terminal, type `bash `, drag install.sh onto the window, add ` --check`, press Return, and paste what it says. It changes nothing.
+        터미널에 `bash `를 입력하고 install.sh를 끌어다 놓은 뒤 ` --check`를 붙여 실행하고, 나온 내용을 붙여 넣어 주세요. 아무것도 바꾸지 않습니다.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What happened, or what was unclear / 있었던 일이나 헷갈렸던 점

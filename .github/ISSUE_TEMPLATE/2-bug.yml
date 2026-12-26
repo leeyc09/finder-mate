@@ -1,0 +1,70 @@
+name: Bug / 버그
+description: Something does not work as it should. / 제대로 작동하지 않는 것이 있습니다.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in any language. **This page is public**, so remove names, folder names and anything private, also in screenshots.
+        어느 언어로 쓰셔도 됩니다. **공개되는 글이니** 이름, 폴더 이름 등 개인 정보는 스크린샷에서도 지워 주세요.
+
+        Keyboard and mouse blocked after changing the Accessibility permission? That was a bug up to 0.3. Please update first.
+        손쉬운 사용 권한을 바꾼 뒤 키보드와 마우스가 막혔나요? 0.3까지 있던 버그이니 먼저 업데이트해 주세요.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / 무슨 일이 있었고, 어떻게 되어야 했나요?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen / 다시 일으키는 방법
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often / 얼마나 자주
+      options:
+        - Every time / 매번
+        - Sometimes / 가끔
+        - Once / 한 번
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How bad / 얼마나 심각한가요
+      options:
+        - A small flaw / 작은 문제
+        - A feature does not work / 기능이 작동하지 않음
+        - Finder quits or stops responding / Finder가 꺼지거나 응답하지 않음
+        - The whole Mac was blocked, or files are missing / Mac 전체가 멈추거나 파일이 없어짐
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Finder Mate and macOS version / Finder Mate와 macOS 버전
+      placeholder: Finder Mate 0.3.1, macOS 27.2
+    validations:
+      required: true
+  - type: input
+    id: finder
+    attributes:
+      label: Finder version / Finder 버전
+      description: "`defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion`"
+      placeholder: 1865.1.20
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else / 그 밖에
+      description: Two displays, other apps that change Finder, a screenshot. Crash reports can contain private paths, so read them before you add them. / 모니터 두 대, Finder를 바꾸는 다른 앱, 스크린샷 등. 충돌 기록에는 개인 경로가 들어 있을 수 있으니 먼저 읽어 보고 올려 주세요.
