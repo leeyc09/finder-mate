@@ -7,7 +7,7 @@
 Finder Mate adds a **tab bar, dual mode, colored labels, a Visor, cut and paste, and path copying** to Finder on macOS.
 
 > [!WARNING]
-> **Before you install:** Finder Mate needs **macOS security features (SIP and library validation) turned off**, which lowers the security of the whole Mac. It works only on Apple silicon with Finder `1865.1.20` (macOS 27.2), is not notarized by Apple, and has been tested on one Mac. [Read more](#️-read-this-before-you-install)
+> **Before you install:** there are two modes. **Basic mode** leaves the security features of your Mac on. **Full mode** needs **SIP and library validation turned off**, which lowers the security of the whole Mac, and works only with Finder `1865.1.20` (macOS 27.2). Finder Mate needs Apple silicon, is not notarized by Apple, and has been tested on one Mac. [Read more](#️-read-this-before-you-install)
 
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
@@ -16,6 +16,19 @@ Finder Mate adds a **tab bar, dual mode, colored labels, a Visor, cut and paste,
 ![Tabs, colored labels, dual mode, moving files and the Visor](docs/demo.gif)
 
 [Watch it as a video](https://leeyc09.github.io/finder-mate/demo.mp4)
+
+## Two modes
+
+|  | Basic mode | Full mode |
+|---|---|---|
+| Security features of the Mac | **stay on** | SIP and library validation off |
+| Finder version | any (macOS 14 or later) | `1865.1.20` only |
+| Move files with `⌘X` `⌘V`, copy paths, right-click menu | ✓ | ✓ |
+| Dual mode | ✓ two windows side by side | ✓ inside one window |
+| Visor | ✓ simple: no slide, and a new window each time | ✓ |
+| Tab bar, color labels, Dock bar | – | ✓ |
+
+`install.sh` installs full mode only if your Mac already allows it, and basic mode otherwise. To choose basic mode yourself, use `./install.sh --basic`. Basic mode has not been tested yet on a Mac with SIP on; [tell us how it went](https://github.com/leeyc09/finder-mate/issues/new/choose). In basic mode, macOS asks you to turn on the right-click menu once: Finder Mate settings → **Turn On…**.
 
 ## Why it exists
 
@@ -27,17 +40,17 @@ It contains no code, images or licensing features from TotalFinder. This is a pe
 
 ## ⚠️ Read this before you install
 
-- **You have to turn off security features of your Mac.** Finder Mate puts code into Finder, which requires System Integrity Protection (SIP) and library validation to be off. This **lowers the security of the whole Mac**, not only of Finder. If you are not sure what that means, it is better not to install it.
+- **Full mode needs security features of your Mac to be off.** Finder Mate puts code into Finder, which requires System Integrity Protection (SIP) and library validation to be off. This **lowers the security of the whole Mac**, not only of Finder. If you are not sure what that means, it is better not to install it.
 - Do not use it on a work Mac or on a Mac with important data.
-- This is an early version (0.3.1) by one person, tested on one Mac. It comes with no warranty, so back up first.
+- This is an early version (0.4) by one person, tested on one Mac. It comes with no warranty, so back up first.
 
 ## Requirements
 
 | Item | Requirement |
 |---|---|
 | Mac | Apple silicon (Intel is not supported) |
-| macOS | **Tested on 27.2 only** |
-| Finder | Version `1865.1.20`. With any other version it stays out of Finder |
+| macOS | 14 or later. **Tested on 27.2 only** |
+| Finder | Basic mode: any version. Full mode: `1865.1.20` only |
 | Developer tools | Only to build it yourself: Xcode and an `Apple Development` certificate |
 
 To see your Finder version:
@@ -49,6 +62,8 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 To build it yourself, you need a certificate. Add your Apple account in Xcode under **Settings → Accounts**, then choose **Manage Certificates… → + → Apple Development**. The download needs neither Xcode nor a certificate.
 
 ## Features
+
+Everything about tabs, the colored labels and sidebar, and the Dock progress bar need full mode.
 
 | Feature | How to use it |
 |---|---|
@@ -89,7 +104,7 @@ The translations are in `lang/*.lproj/Localizable.strings`. If something reads o
 
 ## Installation
 
-### 1. Change the security settings
+### 1. Change the security settings (full mode only)
 
 The Mac I tested on has the three settings below. I have not checked whether some of them alone would be enough.
 
@@ -160,7 +175,7 @@ If you use TotalFinder, quit it and remove it from your login items first. While
 
 If macOS asks whether to allow a “scripting addition” command, allow it. It is needed to add features to Finder.
 
-Installation is complete when the status in the **General** tab says **Running**.
+Installation is complete when the status in the **General** tab says **Running**, or **Basic mode** in basic mode.
 
 The app uses the internet only to check for updates. Once a day, and each time it starts, it asks GitHub for the latest version number. You can turn this off in **General → Check for updates once a day**. It sends nothing about your files or settings, but GitHub sees your IP address, as with any connection.
 
@@ -170,7 +185,9 @@ To restore your tabs, it saves the paths of open folders on this Mac only, in `~
 
 | Problem | What to check |
 |---|---|
-| Status: **Unsupported Finder version** | This Finder version is not supported. It can happen after a macOS update |
+| Status: **Unsupported Finder version** | Full mode does not support this Finder version. It can happen after a macOS update. Run `./install.sh --basic` to use basic mode |
+| There is no tab bar or color | They need full mode. See [Two modes](#two-modes) |
+| Basic mode has no right-click menu | Choose **Turn On…** in the settings |
 | Status: **Blocked: the signatures do not match** | Run `inside/build.sh` and `inside/build.sh payload` again with the same certificate, then install again |
 | Status: **Needs permission to automate Finder** | Check the Automation permission |
 | `⌘X` or `⌘V` does not work | Check the Accessibility permission |
@@ -191,14 +208,14 @@ It builds and installs the new version, and Finder switches to it at once. The s
 
 ## Removing it
 
-1. In the settings, turn off **Work inside Finder** and **Open at login**, then quit the app.
+1. In the settings, turn off **Work inside Finder** (full mode) and **Open at login**, then quit the app.
 2. Delete the files.
    ```bash
    sudo rm -rf /Library/ScriptingAdditions/FinderMate.osax
    rm -rf ~/Applications/"Finder Mate.app" ~/Library/"Application Support"/"Finder Mate"
    defaults delete local.findermate
    ```
-3. Restore the security settings. **Unless another app needs them off, be sure to do this.**
+3. If you changed the security settings for full mode, restore them. **Unless another app needs them off, be sure to do this.**
    ```bash
    sudo defaults delete /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation
    sudo nvram -d boot-args

@@ -97,11 +97,14 @@ final class Input {
             cut.clear(); copyFiles { [self] files, stamp in if files.isEmpty { NSSound.beep() } else { cut.mark(stamp); onCut(stamp) } }
             return true
         case .paste where cutOn && cut.isLive(NSPasteboard.general.changeCount) && !Finder.isTyping:
-            cut.clear(); onCut(-1); Input.send(9, [.maskCommand, .maskAlternate]); return true       // Finder's own Move Item Here
+            moveCut(); return true
         default: return false
         }
     }
     func cutElsewhere(_ stamp: Int) { cut.mark(stamp) }
+    var cutCount: Int { cut.stamp ?? -1 }
+    /// Finder's own Move Item Here.
+    func moveCut() { cut.clear(); onCut(-1); Input.send(9, [.maskCommand, .maskAlternate]) }
     /// Has Finder copy what is selected and gives what it put on the clipboard: nothing when nothing is selected.
     /// Asking Finder by script instead would need a second permission, for automation.
     func copyFiles(_ done: @escaping ([URL], Int) -> Void) {

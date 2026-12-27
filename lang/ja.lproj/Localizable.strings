@@ -6,7 +6,7 @@
 "status.on" = "動作中";
 "status.off" = "オフ";
 "status.totalfinder" = "TotalFinderの実行中は休止します";
-"status.missing" = "Finder用の追加部分がインストールされていません";
+"status.basic" = "基本モード";
 "status.waiting" = "Finderを待っています";
 "status.crashed" = "Finderが2回終了したため停止しました";
 "status.untested" = "未対応のFinderバージョン（%@）";
@@ -19,6 +19,10 @@
 "login" = "ログイン時に開く";
 "inside" = "Finderの中で動作";
 "inside.note" = "タブバー、Visor、カラー、右クリックメニュー、Dockのバーはすべてこの設定が必要です。";
+"basic.note" = "⌘Xと⌘Vでのファイル移動、右クリックメニュー、デュアルモード、シンプルなVisorが使えます。Macのセキュリティ機能はオンのままです。";
+"menu.enable" = "右クリックメニューはmacOSでオンにする必要があります";
+"menu.enable.open" = "オンにする…";
+"basic.need" = "薄く表示された項目はフルモード専用です。フルモードではMacのセキュリティ機能をオフにする必要があります。READMEをご覧ください。";
 "cut" = "⌘Xと⌘Vでファイルを移動";
 "context" = "右クリックメニューに「カット」と「パスをコピー」を追加";
 "dock" = "コピーの進行状況をDockアイコンに表示";

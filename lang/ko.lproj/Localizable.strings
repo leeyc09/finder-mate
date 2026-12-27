@@ -6,7 +6,7 @@
 "status.on" = "작동 중";
 "status.off" = "꺼짐";
 "status.totalfinder" = "TotalFinder가 켜져 있어 쉬는 중";
-"status.missing" = "Finder에 넣는 부분이 설치되지 않음";
+"status.basic" = "기본 모드";
 "status.waiting" = "Finder를 기다리는 중";
 "status.crashed" = "Finder가 두 번 꺼져서 멈춤";
 "status.untested" = "지원하지 않는 Finder 버전 (%@)";
@@ -19,6 +19,10 @@
 "login" = "로그인할 때 열기";
 "inside" = "Finder 안에서 작동";
 "inside.note" = "탭 막대, Visor, 색상, 오른쪽 클릭 메뉴, Dock 막대가 모두 여기에 딸려 있습니다.";
+"basic.note" = "⌘X, ⌘V 파일 이동, 오른쪽 클릭 메뉴, 듀얼 모드, 간단한 Visor를 쓸 수 있습니다. Mac의 보안 기능은 켜 둔 채로 작동합니다.";
+"menu.enable" = "오른쪽 클릭 메뉴를 쓰려면 macOS에서 켜야 합니다";
+"menu.enable.open" = "켜기…";
+"basic.need" = "흐리게 보이는 항목은 전체 모드에서만 됩니다. 전체 모드는 Mac의 보안 기능을 꺼야 합니다. README를 참고하세요.";
 "cut" = "⌘X, ⌘V로 파일 이동";
 "context" = "오른쪽 클릭 메뉴에 잘라내기, 경로 복사 넣기";
 "dock" = "복사할 때 Dock 아이콘에 진행 막대";

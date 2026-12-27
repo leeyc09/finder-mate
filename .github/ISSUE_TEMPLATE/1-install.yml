@@ -24,8 +24,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Finder Mate version / Finder Mate 버전
-      placeholder: 0.3.1
+      label: Finder Mate version and mode / Finder Mate 버전과 모드
+      placeholder: 0.4, basic mode / 기본 모드
     validations:
       required: true
   - type: dropdown

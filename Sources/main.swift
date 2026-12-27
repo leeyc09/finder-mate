@@ -4,7 +4,7 @@ import ServiceManagement
 
 final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    let input = Input(), dual = DualMode(), inside = Inside(), updates = Updates(), store = UserDefaults.standard
+    let input = Input(), dual = DualMode(), outer = OuterVisor(), inside = Inside(), updates = Updates(), store = UserDefaults.standard
     let quiet = CommandLine.arguments.contains("--no-prompt")
 
     func applicationDidFinishLaunching(_ n: Notification) {
@@ -15,7 +15,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         store.register(defaults: Setting.usual)
         inside.isWanted = store.bool(forKey: "inside"); inside.settings = { [store] in Setting.forInside(store) }; inside.onAsk = { [self] in asked($0) }; inside.start()
-        input.onCut = { [self] in inside.live($0) }
+        input.onCut = { [self] in inside.live($0); tellMenu() }
         watching = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: store, queue: .main) { [self] _ in changed() }; input.dualIsInside = { [self] in inside.isIn }
         item.button?.image = NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "Finder Mate")
         let m = NSMenu(); m.delegate = self; m.autoenablesItems = false; item.menu = m
@@ -44,11 +44,25 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// The menu of the right button, inside Finder, had something copied: "cut:<count>" or "path:<style>:<count>".
     private func asked(_ s: String) {
         let p = s.split(separator: ":").map(String.init), board = NSPasteboard.general
-        guard let n = p.last.flatMap(Int.init), n == board.changeCount else { return }
-        if p[0] == "cut" { input.cutElsewhere(n) }
+        if p[0] == "menu" { tellMenu(); return }
+        guard var n = p.last.flatMap(Int.init), n == board.changeCount else { return }
+        if let list = board.string(forType: .init("local.findermate.files")) {      // from the extension, which cannot put files there itself
+            let files = list.split(separator: "\n").compactMap { URL(string: String($0)) }.filter(\.isFileURL)
+            board.clearContents(); guard !files.isEmpty, board.writeObjects(files as [NSURL]) else { return }
+            n = board.changeCount
+        }
+        if p[0] == "cut" { input.cutElsewhere(n); tellMenu() }
+        if p[0] == "move", input.cut.isLive(n), AXIsProcessTrusted() {      // once the menu is gone and Finder has the keys again
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [input] in if Finder.isFront, input.cut.isLive(NSPasteboard.general.changeCount) { input.moveCut() } }
+        }
         if p[0] == "path", p.count == 3, let style = PathStyle(rawValue: p[1]), let files = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !files.isEmpty {
             board.clearContents(); board.setString(files.map { style.format($0.path) }.joined(separator: "\n"), forType: .string)
         }
+    }
+    /// Tells the Finder extension of basic mode (menu/) whether to show its menu. Full mode has a menu of its own.
+    private func tellMenu() {
+        let on = inside.isBasic && store.bool(forKey: "context")
+        DistributedNotificationCenter.default().postNotificationName(.init("local.findermate.menu"), object: "\(on ? 1 : 0):\(input.cutCount):\(Words.code)", userInfo: nil, deliverImmediately: true)
     }
     func pauseVisorKey(_ on: Bool) { visorKey(!on && store.bool(forKey: "visor")) }
     /// Works in any app. Usually ⌃⌥V. Up to 0.2 it was ⌃⌥`.
@@ -64,13 +78,19 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         RegisterEventHotKey(UInt32(store.integer(forKey: "visorKey")), UInt32(store.integer(forKey: "visorMods")), EventHotKeyID(signature: 0x464D_5653, id: 1), GetApplicationEventTarget(), 0, &hotKey)
     }
-    @objc func visor() { if inside.isIn { inside.visor() } else { NSSound.beep() } }
-    func load() { visorKey(store.bool(forKey: "visor")); input.dualOn = store.bool(forKey: "dual"); input.cutOn = store.bool(forKey: "cut") }
+    @objc func visor() {
+        if inside.isIn { inside.visor(); return }
+        guard inside.isBasic, AXIsProcessTrusted(), !Finder.totalFinderOn, let first = NSScreen.screens.first else { NSSound.beep(); return }
+        let s = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? first
+        outer.toggle(OuterVisor.area(flip(s.visibleFrame, first.frame.maxY), percent: store.double(forKey: "visorHeight")))
+    }
+    func load() { tellMenu(); visorKey(store.bool(forKey: "visor")); input.dualOn = store.bool(forKey: "dual"); input.cutOn = store.bool(forKey: "cut") }
     /// Tries again each time Finder comes to the front, so it starts working once the permission is given.
     func connect() {
         let c = NSWorkspace.shared.notificationCenter
-        c.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [input] n in
-            input.follow(finderInFront: (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier == finderID)
+        c.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [self] n in
+            let isFinder = (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier == finderID
+            input.follow(finderInFront: isFinder); if !isFinder, inside.isBasic, store.bool(forKey: "visorAway") { outer.left() }
         }
         input.follow(finderInFront: Finder.isFront)
     }
@@ -94,9 +114,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let v = updates.newer { add(tr("update.get", v), #selector(openUpdate)); m.addItem(.separator()) }
         if !ok { add(tr("menu.ax"), #selector(openPrivacy)); m.addItem(.separator()) }
         if tf { add(tr("menu.totalfinder"), nil, enabled: false); m.addItem(.separator()) }
-        if !inside.note.isEmpty { add(tr("menu.failed", inside.state), nil, enabled: false); m.addItem(.separator()) }
+        if !inside.isBasic, !inside.note.isEmpty { add(tr("menu.failed", inside.state), nil, enabled: false); m.addItem(.separator()) }
         add(!inside.isIn && dual.isOn ? tr("menu.dual.off") : tr("menu.dual"), #selector(toggleDual), key: "u", enabled: ok && !tf)
-        add(tr("menu.visor"), #selector(visor), enabled: inside.isIn)
+        add(tr("menu.visor"), #selector(visor), enabled: inside.isIn || inside.isBasic && ok && !tf)
         add(tr("menu.hidden"), #selector(hidden), enabled: ok)
         let sub = NSMenu(); sub.autoenablesItems = false
         for (s, t) in zip(PathStyle.allCases, ["posix", "url", "hfs", "windows", "name"].map { tr("path." + $0) }) { add(t, #selector(copyPath(_:)), obj: s.rawValue, enabled: ok, to: sub) }
@@ -139,6 +159,14 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
 func logicTest() -> Int32 {
     var bad: Int32 = 0, n = 0
     func eq<T: Equatable>(_ a: T, _ b: T, _ what: String) { n += 1; if a != b { bad += 1; print("FAIL \(what): \(a) is not \(b)") } }
+    eq(Inside.basic(chosen: false, installed: true, protected: false), false, "full mode when nothing is in the way")
+    eq(Inside.basic(chosen: true, installed: true, protected: false), true, "basic mode when chosen")
+    eq(Inside.basic(chosen: false, installed: false, protected: false), true, "basic mode without the add-on")
+    let screen = CGRect(x: 0, y: 39, width: 1800, height: 1130)
+    eq(OuterVisor.area(screen, percent: 50), CGRect(x: 0, y: 604, width: 1800, height: 565), "the Visor is the lower part")
+    eq(OuterVisor.area(screen, percent: 5).height, 283, "the Visor is never too low"); eq(OuterVisor.area(screen, percent: 50).maxY, screen.maxY, "the Visor ends where the screen does")
+    eq(OuterVisor.opening(screen, at: "/a\"b\\c").contains("POSIX file \"/a\\\"b\\\\c\""), true, "a quote in a folder name stays a name")
+    eq(Inside.basic(chosen: false, installed: true, protected: true), true, "basic mode when SIP is on")
     eq(PathStyle.posix.format("/tmp/한 글.txt"), "/tmp/한 글.txt", "path")
     eq(PathStyle.url.format("/Users/a b.txt"), "file:///Users/a%20b.txt", "url")
     eq(PathStyle.url.format("/\u{1112}\u{1161}\u{11AB}"), "file:///%ED%95%9C", "whole syllables")

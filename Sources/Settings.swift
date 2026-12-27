@@ -1,3 +1,4 @@
+import FinderSync
 import AppKit
 import Carbon.HIToolbox
 import Combine
@@ -91,8 +92,12 @@ struct SettingsView: View {
     @State private var login = SMAppService.mainApp.status == .enabled
     @State private var columns = Finder.fitsColumns
     @State private var state = ""
+    @State private var menuOn = FIFinderSyncController.isExtensionEnabled
     @State private var trusted = AXIsProcessTrusted()
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    private var basic: Bool { app.inside.isBasic }
+    private var noInside: Bool { basic || !inside }
 
     var body: some View {
         TabView(selection: $tab) {
@@ -106,25 +111,25 @@ struct SettingsView: View {
         .onAppear(perform: look).onReceive(tick) { _ in look() }
     }
     private func page<V: View>(@ViewBuilder _ v: () -> V) -> some View { Form(content: v).formStyle(.grouped) }
-    private func look() { state = app.inside.state; trusted = AXIsProcessTrusted(); login = SMAppService.mainApp.status == .enabled; newer = app.updates.newer }
+    private func look() { menuOn = FIFinderSyncController.isExtensionEnabled; state = app.inside.state; trusted = AXIsProcessTrusted(); login = SMAppService.mainApp.status == .enabled; newer = app.updates.newer }
     private func note(_ s: String) -> some View { Text(s).font(.callout).foregroundStyle(.secondary) }
 
     @ViewBuilder private var general: some View {
         Section {
-            LabeledContent(tr("status")) { Text(state).foregroundStyle(app.inside.isIn ? .green : .secondary) }
+            LabeledContent(tr("status")) { Text(state).foregroundStyle(app.inside.isIn || basic && trusted ? .green : .secondary) }
             if !trusted { LabeledContent(tr("ax.needed")) { Button(tr("ax.open")) { app.openPrivacy() } } }
             Picker(tr("language"), selection: $language) {
                 Text(tr("language.system")).tag("")
                 ForEach(Words.all, id: \.self) { Text(Words.names[$0]!).tag($0) }
             }
             Toggle(tr("login"), isOn: Binding(get: { login }, set: { _ in app.login(); look() }))
-            Toggle(tr("inside"), isOn: $inside)
-            note(tr("inside.note"))
+            if basic { note(tr("basic.note")) } else { Toggle(tr("inside"), isOn: $inside); note(tr("inside.note")) }
         }
         Section {
             Toggle(tr("cut"), isOn: $cut)
-            Toggle(tr("context"), isOn: $context).disabled(!inside)
-            Toggle(tr("dock"), isOn: $dock).disabled(!inside)
+            Toggle(tr("context"), isOn: $context).disabled(!basic && !inside)
+            if basic, context, !menuOn { LabeledContent(tr("menu.enable")) { Button(tr("menu.enable.open")) { FIFinderSyncController.showExtensionManagementInterface() } } }
+            Toggle(tr("dock"), isOn: $dock).disabled(noInside)
         }
         Section {
             Toggle(tr("updates"), isOn: $updates)
@@ -147,27 +152,30 @@ struct SettingsView: View {
             Toggle(tr("narrow"), isOn: $narrow)
             Toggle(tr("numbers"), isOn: $numbers)
             note(tr("numbers.note"))
-        }.disabled(!inside)
+        }.disabled(noInside)
         Section { Toggle(tr("dual"), isOn: $dual) }
+        if basic { Section { note(tr("basic.need")) } }
     }
     @ViewBuilder private var visorPage: some View {
         Section {
             Toggle(tr("visor"), isOn: $visor)
             LabeledContent(tr("shortcut")) { ShortcutField { app.pauseVisorKey($0) } }.disabled(!visor)
-        }.disabled(!inside)
+        }.disabled(!basic && !inside)
         Section {
             LabeledContent(tr("height")) { HStack { Slider(value: $visorHeight, in: 25...90, step: 5); Text("\(Int(visorHeight))%").monospacedDigit().frame(width: 44, alignment: .trailing) } }
-            Toggle(tr("slide"), isOn: $visorSlide)
+            Toggle(tr("slide"), isOn: $visorSlide).disabled(basic)
             Toggle(tr("away"), isOn: $visorAway)
-            Toggle(tr("esc"), isOn: $visorEsc)
-        }.disabled(!inside)
+            Toggle(tr("esc"), isOn: $visorEsc).disabled(basic)
+        }.disabled(!basic && !inside)
+        if basic { Section { note(tr("basic.need")) } }
     }
     @ViewBuilder private var looks: some View {
+        if basic { Section { note(tr("basic.need")) } }
         Section {
             Toggle(tr("labels"), isOn: $labels)
             LabeledContent(tr("strength")) { HStack { Slider(value: $strength, in: 15...70, step: 1); Text("\(Int(strength))%").monospacedDigit().frame(width: 44, alignment: .trailing) } }.disabled(!labels)
             Toggle(tr("sidebar"), isOn: $sidebar)
-        }.disabled(!inside)
+        }.disabled(noInside)
         Section {
             Toggle(tr("columns"), isOn: Binding(get: { columns }, set: { Finder.fitsColumns = $0; columns = $0 }))
             note(tr("columns.note"))

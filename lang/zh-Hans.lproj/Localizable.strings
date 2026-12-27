@@ -6,7 +6,7 @@
 "status.on" = "正在运行";
 "status.off" = "已关闭";
 "status.totalfinder" = "TotalFinder 正在运行，已暂停";
-"status.missing" = "未安装 Finder 附加组件";
+"status.basic" = "基本模式";
 "status.waiting" = "正在等待 Finder";
 "status.crashed" = "Finder 两次退出，已停止";
 "status.untested" = "不支持的 Finder 版本（%@）";
@@ -19,6 +19,10 @@
 "login" = "登录时打开";
 "inside" = "在 Finder 内运行";
 "inside.note" = "标签页栏、Visor、颜色、右键菜单和程序坞进度条都依赖此项。";
+"basic.note" = "可以使用 ⌘X、⌘V 移动文件、右键菜单、双栏模式和简单的 Visor。Mac 的安全功能保持开启。";
+"menu.enable" = "需要在 macOS 中打开右键菜单";
+"menu.enable.open" = "打开…";
+"basic.need" = "变灰的选项仅在完整模式下可用。完整模式需要关闭 Mac 的安全功能，请参阅 README。";
 "cut" = "用 ⌘X 和 ⌘V 移动文件";
 "context" = "在右键菜单中加入“剪切”和“拷贝路径”";
 "dock" = "在程序坞图标上显示拷贝进度";

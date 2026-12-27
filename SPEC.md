@@ -73,3 +73,11 @@ Finder Mate가 하는 일과 만드는 동안 알게 된 점을 정리한 개발
 - 번역은 `lang/<언어>.lproj`에 한 벌만 있고, 빌드할 때 앱과 Finder 안에 넣는 부분에 함께 복사한다. 용어는 Finder가 쓰는 말에 맞춘다.
 - 앱이 정한 언어를 설정과 함께 `lang`으로 보내므로, 바꾸면 Finder 안쪽도 바로 바뀐다.
 - 새 언어: 폴더를 더하고 `Words.all`과 `names`, `Payload.m`의 `word`, `build.sh`의 `CFBundleLocalizations`에 넣는다. `--logictest`가 빠진 문구를 찾는다.
+
+## Basic mode
+
+Nothing goes into Finder, so SIP and library validation stay on. The app decides (`Inside.isBasic`): SIP is on, the loader is missing, or `install.sh --basic` was used.
+
+- Right-click menu: a Finder extension (`menu/`), run by macOS in a sandbox. macOS drops file addresses that a sandbox puts on the clipboard, so the extension leaves a list and the app writes the files. In full mode it shows nothing.
+- Visor: `Sources/Visor.swift` opens a Finder window at the bottom of the screen and closes it again. It keeps the folder, not the tabs or the selection, and does not slide.
+- Moving files and dual mode work from outside through Accessibility, as before.

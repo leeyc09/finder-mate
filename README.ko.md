@@ -7,7 +7,7 @@
 macOS Finder에 **탭 막대, 듀얼 모드, 색상 라벨, Visor, 잘라내기, 경로 복사**를 더해 주는 앱입니다.
 
 > [!WARNING]
-> **설치 전에:** **macOS의 보안 기능(SIP, 라이브러리 검증)을 꺼야** 하며, 그만큼 Mac 전체의 보안이 낮아집니다. Apple Silicon과 Finder `1865.1.20`(macOS 27.2)에서만 작동하고, Apple의 공증을 받지 않았으며, Mac 한 대에서만 시험했습니다. [자세히](#️-설치-전에-꼭-읽어-주세요)
+> **설치 전에:** 두 가지 모드가 있습니다. **기본 모드**는 Mac의 보안 기능을 켜 둔 채로 씁니다. **전체 모드**는 **SIP와 라이브러리 검증을 꺼야** 해서 Mac 전체의 보안이 낮아지고, Finder `1865.1.20`(macOS 27.2)에서만 작동합니다. Apple Silicon이 필요하고, Apple의 공증을 받지 않았으며, Mac 한 대에서만 시험했습니다. [자세히](#️-설치-전에-꼭-읽어-주세요)
 
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
@@ -16,6 +16,19 @@ macOS Finder에 **탭 막대, 듀얼 모드, 색상 라벨, Visor, 잘라내기,
 ![탭, 색상 라벨, 듀얼 모드, 파일 이동, Visor 시연](docs/demo.gif)
 
 [동영상으로 보기](https://leeyc09.github.io/finder-mate/demo.mp4)
+
+## 두 가지 모드
+
+|  | 기본 모드 | 전체 모드 |
+|---|---|---|
+| Mac의 보안 기능 | **켜 둔 채로** | SIP와 라이브러리 검증을 꺼야 함 |
+| Finder 버전 | 상관없음 (macOS 14 이상) | `1865.1.20`만 |
+| `⌘X` `⌘V`로 파일 이동, 경로 복사, 오른쪽 클릭 메뉴 | ✓ | ✓ |
+| 듀얼 모드 | ✓ 창 두 개를 나란히 | ✓ 창 하나 안에서 |
+| Visor | ✓ 간단한 방식: 미끄러지는 효과 없이 열 때마다 새 창 | ✓ |
+| 탭 막대, 색상 라벨, Dock 막대 | – | ✓ |
+
+`install.sh`는 이미 조건이 갖춰진 Mac에만 전체 모드를 설치하고, 아니면 기본 모드를 설치합니다. 기본 모드를 직접 고르려면 `./install.sh --basic`을 쓰세요. SIP를 켠 Mac에서는 아직 시험하지 못했습니다. [결과를 알려 주세요](https://github.com/leeyc09/finder-mate/issues/new/choose). 기본 모드의 오른쪽 클릭 메뉴는 처음 한 번 직접 켜야 합니다. Finder Mate 설정의 **켜기…**를 누르세요.
 
 ## 왜 만들었나요?
 
@@ -27,17 +40,17 @@ TotalFinder의 코드, 이미지, 라이선스 기능은 들어 있지 않습니
 
 ## ⚠️ 설치 전에 꼭 읽어 주세요
 
-- **Mac의 보안 기능을 꺼야 합니다.** Finder 안에 코드를 넣는 방식이라 시스템 무결성 보호(SIP)와 라이브러리 검증을 끈 상태가 필요합니다. 이 설정은 Finder뿐 아니라 **Mac 전체의 보안을 낮춥니다.** 무슨 뜻인지 잘 모르겠다면 설치하지 않는 것이 좋습니다.
+- **전체 모드를 쓰려면 Mac의 보안 기능을 꺼야 합니다.** Finder 안에 코드를 넣는 방식이라 시스템 무결성 보호(SIP)와 라이브러리 검증을 끈 상태가 필요합니다. 이 설정은 Finder뿐 아니라 **Mac 전체의 보안을 낮춥니다.** 무슨 뜻인지 잘 모르겠다면 설치하지 않는 것이 좋습니다.
 - 회사 Mac이나 중요한 자료가 있는 Mac에는 권하지 않습니다.
-- 개인이 만든 초기 버전(0.3.1)이고, 시험한 Mac은 한 대입니다. 문제가 생겨도 책임질 수 없으니 먼저 백업해 주세요.
+- 개인이 만든 초기 버전(0.4)이고, 시험한 Mac은 한 대입니다. 문제가 생겨도 책임질 수 없으니 먼저 백업해 주세요.
 
 ## 필요한 환경
 
 | 항목 | 조건 |
 |---|---|
 | Mac | Apple Silicon (Intel은 지원하지 않음) |
-| macOS | **27.2에서만 시험함** |
-| Finder | 버전 `1865.1.20`. 다른 버전이면 Finder에 들어가지 않고 멈춤 |
+| macOS | 14 이상. **27.2에서만 시험함** |
+| Finder | 기본 모드: 버전 상관없음. 전체 모드: `1865.1.20`만 |
 | 개발 도구 | 직접 빌드할 때만 필요: Xcode와 `Apple Development` 인증서 |
 
 Finder 버전은 이렇게 확인합니다.
@@ -49,6 +62,8 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 직접 빌드하려면 인증서가 필요합니다. Xcode의 **Settings → Accounts**에서 Apple 계정을 추가하고 **Manage Certificates… → + → Apple Development**로 만듭니다. 내려받아 설치할 때는 Xcode와 인증서가 필요 없습니다.
 
 ## 기능
+
+탭과 관련된 기능, 색상 라벨, 컬러 사이드바, Dock 진행 막대는 전체 모드에서만 됩니다.
 
 | 기능 | 사용법 |
 |---|---|
@@ -89,7 +104,7 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 
 ## 설치
 
-### 1. 보안 설정 바꾸기
+### 1. 보안 설정 바꾸기 (전체 모드만)
 
 시험한 Mac의 설정은 아래 세 가지입니다. 이 가운데 일부만으로 충분한지는 확인하지 못했습니다.
 
@@ -160,7 +175,7 @@ TotalFinder를 쓰고 있다면 먼저 종료하고 로그인 항목에서도 �
 
 "스크립팅 추가 명령"을 보내도 되는지 묻는 창이 나오면 허용해 주세요. Finder에 기능을 넣는 데 필요합니다.
 
-설정의 **일반** 탭에서 상태가 **작동 중**이면 설치가 끝난 것입니다.
+설정의 **일반** 탭에서 상태가 **작동 중**(기본 모드에서는 **기본 모드**)이면 설치가 끝난 것입니다.
 
 앱은 업데이트를 확인할 때만 인터넷에 접속합니다. 하루에 한 번, 그리고 앱을 켤 때 GitHub에 최신 버전 번호를 물어보며 설정의 **일반 → 하루에 한 번 업데이트 확인**에서 끌 수 있습니다. 파일이나 설정 정보는 보내지 않습니다. 다만 여느 접속처럼 GitHub에 IP 주소는 보입니다.
 
@@ -170,7 +185,9 @@ TotalFinder를 쓰고 있다면 먼저 종료하고 로그인 항목에서도 �
 
 | 증상 | 확인할 것 |
 |---|---|
-| 상태가 **지원하지 않는 Finder 버전** | 지원하지 않는 Finder 버전입니다. macOS 업데이트 뒤에 나올 수 있습니다 |
+| 상태가 **지원하지 않는 Finder 버전** | 전체 모드가 지원하지 않는 Finder 버전입니다. macOS 업데이트 뒤에 나올 수 있습니다. `./install.sh --basic`을 실행하면 기본 모드로 쓸 수 있습니다 |
+| 탭 막대나 색상이 안 보임 | 전체 모드에서만 됩니다. [두 가지 모드](#두-가지-모드)를 확인하세요 |
+| 기본 모드에서 오른쪽 클릭 메뉴가 없음 | 설정에서 **켜기…**를 누릅니다 |
 | 상태가 **서명이 달라 넣지 못함** | `inside/build.sh`와 `inside/build.sh payload`를 같은 인증서로 다시 빌드하고 설치합니다 |
 | 상태가 **Finder 자동화 권한이 필요함** | 자동화 권한을 확인합니다 |
 | `⌘X`, `⌘V`가 안 됨 | 손쉬운 사용 권한을 확인합니다 |
@@ -191,14 +208,14 @@ git pull && ./install.sh
 
 ## 지우는 방법
 
-1. 설정에서 **Finder 안에서 작동**과 **로그인할 때 열기**를 끄고 앱을 종료합니다.
+1. 설정에서 **Finder 안에서 작동**(전체 모드)과 **로그인할 때 열기**를 끄고 앱을 종료합니다.
 2. 파일을 지웁니다.
    ```bash
    sudo rm -rf /Library/ScriptingAdditions/FinderMate.osax
    rm -rf ~/Applications/"Finder Mate.app" ~/Library/"Application Support"/"Finder Mate"
    defaults delete local.findermate
    ```
-3. 보안 설정을 되돌립니다. **다른 앱 때문에 꺼 둔 것이 아니라면 꼭 되돌려 주세요.**
+3. 전체 모드를 쓰려고 보안 설정을 바꿨다면 되돌립니다. **다른 앱 때문에 꺼 둔 것이 아니라면 꼭 되돌려 주세요.**
    ```bash
    sudo defaults delete /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation
    sudo nvram -d boot-args

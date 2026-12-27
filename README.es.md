@@ -7,7 +7,7 @@
 Finder Mate añade a Finder, en macOS, una **barra de pestañas, modo dual, etiquetas de color, Visor, cortar y pegar, y copia de rutas**.
 
 > [!WARNING]
-> **Antes de instalar:** hay que **desactivar funciones de seguridad de macOS (SIP y la validación de bibliotecas)**, lo que reduce la seguridad de todo el Mac. Solo funciona con chip de Apple y Finder `1865.1.20` (macOS 27.2), no está notarizado por Apple y se ha probado en un solo Mac. [Más información](#️-lee-esto-antes-de-instalar)
+> **Antes de instalar:** hay dos modos. El **modo básico** deja activadas las funciones de seguridad del Mac. El **modo completo** exige **desactivar SIP y la validación de bibliotecas**, lo que reduce la seguridad de todo el Mac, y solo funciona con Finder `1865.1.20` (macOS 27.2). Finder Mate necesita un chip de Apple, no está notarizado por Apple y se ha probado en un solo Mac. [Más información](#️-lee-esto-antes-de-instalar)
 
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
@@ -16,6 +16,19 @@ Finder Mate añade a Finder, en macOS, una **barra de pestañas, modo dual, etiq
 ![Pestañas, etiquetas de color, modo dual, mover archivos y Visor](docs/demo.gif)
 
 [Verlo en vídeo](https://leeyc09.github.io/finder-mate/demo.mp4)
+
+## Dos modos
+
+|  | Modo básico | Modo completo |
+|---|---|---|
+| Funciones de seguridad del Mac | **siguen activadas** | SIP y validación de bibliotecas desactivadas |
+| Versión de Finder | cualquiera (macOS 14 o posterior) | solo `1865.1.20` |
+| Mover archivos con `⌘X` `⌘V`, copiar rutas, menú contextual | ✓ | ✓ |
+| Modo dual | ✓ dos ventanas juntas | ✓ en una sola ventana |
+| Visor | ✓ sencillo: sin deslizamiento y con una ventana nueva cada vez | ✓ |
+| Barra de pestañas, etiquetas de color, barra del Dock | – | ✓ |
+
+`install.sh` instala el modo completo solo si tu Mac ya lo permite; si no, instala el modo básico. Para elegir tú el modo básico, usa `./install.sh --basic`. Aún no se ha probado en un Mac con SIP activado: [cuéntanos cómo te fue](https://github.com/leeyc09/finder-mate/issues/new/choose). En el modo básico hay que activar una vez el menú contextual: ajustes de Finder Mate → **Activar…**.
 
 ## Por qué existe
 
@@ -27,17 +40,17 @@ No contiene código, imágenes ni funciones de licencia de TotalFinder. Es un pr
 
 ## ⚠️ Lee esto antes de instalar
 
-- **Hay que desactivar funciones de seguridad del Mac.** Finder Mate introduce código en Finder, y para ello la protección de integridad del sistema (SIP) y la validación de bibliotecas deben estar desactivadas. Esto **reduce la seguridad de todo el Mac**, no solo de Finder. Si no tienes claro qué significa, es mejor no instalarlo.
+- **El modo completo exige desactivar funciones de seguridad del Mac.** Finder Mate introduce código en Finder, y para ello la protección de integridad del sistema (SIP) y la validación de bibliotecas deben estar desactivadas. Esto **reduce la seguridad de todo el Mac**, no solo de Finder. Si no tienes claro qué significa, es mejor no instalarlo.
 - No se recomienda en un Mac de trabajo ni en uno con datos importantes.
-- Es una versión temprana (0.3.1), hecha por una persona y probada en un solo Mac. No tiene garantía, así que haz antes una copia de seguridad.
+- Es una versión temprana (0.4), hecha por una persona y probada en un solo Mac. No tiene garantía, así que haz antes una copia de seguridad.
 
 ## Requisitos
 
 | Elemento | Requisito |
 |---|---|
 | Mac | Chip de Apple (Intel no es compatible) |
-| macOS | **Probado solo en 27.2** |
-| Finder | Versión `1865.1.20`. Con cualquier otra no se carga en Finder |
+| macOS | 14 o posterior. **Probado solo en 27.2** |
+| Finder | Modo básico: cualquier versión. Modo completo: solo `1865.1.20` |
 | Herramientas | Solo para compilarlo tú: Xcode y un certificado `Apple Development` |
 
 Para ver tu versión de Finder:
@@ -49,6 +62,8 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 Para compilarlo necesitas un certificado. Añade tu cuenta de Apple en Xcode, en **Settings → Accounts**, y elige **Manage Certificates… → + → Apple Development**. La versión descargable no necesita ni Xcode ni certificado.
 
 ## Funciones
+
+Todo lo relativo a las pestañas, las etiquetas y la barra lateral en color y la barra de progreso del Dock requieren el modo completo.
 
 | Función | Cómo se usa |
 |---|---|
@@ -89,7 +104,7 @@ Las traducciones están en `lang/*.lproj/Localizable.strings`. Si algo suena rar
 
 ## Instalación
 
-### 1. Cambiar los ajustes de seguridad
+### 1. Cambiar los ajustes de seguridad (solo modo completo)
 
 El Mac de pruebas tiene los tres ajustes siguientes. No he comprobado si bastaría con algunos de ellos.
 
@@ -160,7 +175,7 @@ Si usas TotalFinder, ciérralo antes y quítalo de los ítems de inicio. Mientra
 
 Si macOS pregunta si quieres permitir un comando de «adición de scripts», permítelo. Hace falta para añadir funciones a Finder.
 
-La instalación ha terminado cuando el estado de la pestaña **General** es **En funcionamiento**.
+La instalación ha terminado cuando el estado de la pestaña **General** es **En funcionamiento** (o **Modo básico**, en el modo básico).
 
 La app solo usa internet para buscar actualizaciones. Una vez al día, y cada vez que se abre, pregunta a GitHub cuál es la última versión. Puedes desactivarlo en **General → Buscar actualizaciones una vez al día**. No envía nada sobre tus archivos ni tus ajustes, pero GitHub ve tu dirección IP, como en cualquier conexión.
 
@@ -170,7 +185,9 @@ Para restaurar las pestañas, guarda las rutas de las carpetas abiertas solo en 
 
 | Problema | Qué comprobar |
 |---|---|
-| Estado: **Versión de Finder no compatible** | Esta versión de Finder no es compatible. Puede ocurrir tras actualizar macOS |
+| Estado: **Versión de Finder no compatible** | El modo completo no es compatible con esta versión de Finder. Puede ocurrir tras actualizar macOS. Ejecuta `./install.sh --basic` para usar el modo básico |
+| No aparecen la barra de pestañas ni los colores | Requieren el modo completo. Consulta [Dos modos](#dos-modos) |
+| En el modo básico no aparece el menú contextual | Pulsa **Activar…** en los ajustes |
 | Estado: **Bloqueado: las firmas no coinciden** | Ejecuta de nuevo `inside/build.sh` e `inside/build.sh payload` con el mismo certificado y vuelve a instalar |
 | Estado: **Necesita permiso para automatizar Finder** | Comprueba el permiso de automatización |
 | `⌘X` o `⌘V` no funcionan | Comprueba el permiso de accesibilidad |
@@ -191,14 +208,14 @@ Compila e instala la versión nueva, y Finder cambia a ella al instante. El scri
 
 ## Desinstalar
 
-1. En los ajustes, desactiva **Funcionar dentro de Finder** y **Abrir al iniciar sesión**, y cierra la app.
+1. En los ajustes, desactiva **Funcionar dentro de Finder** (modo completo) y **Abrir al iniciar sesión**, y cierra la app.
 2. Borra los archivos.
    ```bash
    sudo rm -rf /Library/ScriptingAdditions/FinderMate.osax
    rm -rf ~/Applications/"Finder Mate.app" ~/Library/"Application Support"/"Finder Mate"
    defaults delete local.findermate
    ```
-3. Restaura los ajustes de seguridad. **Hazlo siempre, salvo que otra app los necesite desactivados.**
+3. Si cambiaste los ajustes de seguridad para el modo completo, restáuralos. **Hazlo siempre, salvo que otra app los necesite desactivados.**
    ```bash
    sudo defaults delete /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation
    sudo nvram -d boot-args

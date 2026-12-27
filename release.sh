@@ -9,8 +9,10 @@ sign() { codesign --remove-signature "${@: -1}"; codesign --force --timestamp=no
 ./build.sh | tail -1; FM_LEAF=$LEAF ./inside/build.sh; ./inside/build.sh test
 V=$(defaults read "$PWD/build/Finder Mate.app/Contents/Info" CFBundleShortVersionString); D=dist/FinderMate-$V; rm -rf dist; mkdir -p $D/files
 ditto "build/Finder Mate.app" "$D/files/Finder Mate.app"; ditto inside/build/FinderMate.osax $D/files/FinderMate.osax; ditto inside/build/FinderMatePayload.bundle $D/files/FinderMatePayload.bundle; cp inside/build/fm $D/files/fm
-strip -S -x "$D/files/Finder Mate.app/Contents/MacOS/FinderMate" 2>/dev/null
+X="$D/files/Finder Mate.app/Contents/PlugIns/FinderMateMenu.appex"
+strip -S -x "$D/files/Finder Mate.app/Contents/MacOS/FinderMate" "$X/Contents/MacOS/FinderMateMenu" 2>/dev/null
 /usr/libexec/PlistBuddy -c 'Delete :FMTeam' $D/files/FinderMate.osax/Contents/Info.plist
+sign --entitlements menu/Menu.entitlements "$X"
 for f in "$D/files/Finder Mate.app" $D/files/FinderMate.osax $D/files/FinderMatePayload.bundle $D/files/fm; do sign "$f"; done
 /usr/libexec/PlistBuddy -c 'Print :NSPrincipalClass' $D/files/FinderMatePayload.bundle/Contents/Info.plist | sed 's/^FMPayload_//' >$D/files/current
 grep -o '<key>FMTestedFinders</key><array>.*</array>' inside/build.sh | head -1 >$D/files/tested

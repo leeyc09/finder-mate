@@ -7,7 +7,7 @@
 Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标签、Visor、剪切粘贴和拷贝路径**。
 
 > [!WARNING]
-> **安装之前：** **必须关闭 macOS 的安全功能（SIP 和库验证）**，这会降低整台 Mac 的安全性。仅适用于 Apple 芯片和 Finder `1865.1.20`（macOS 27.2），未经 Apple 公证，只在一台 Mac 上测试过。[了解详情](#️-安装前请务必阅读)
+> **安装之前：** 有两种模式。**基本模式**无需关闭 Mac 的安全功能。**完整模式**必须关闭 SIP 和库验证，这会降低整台 Mac 的安全性，并且仅适用于 Finder `1865.1.20`（macOS 27.2）。需要 Apple 芯片，未经 Apple 公证，只在一台 Mac 上测试过。[了解详情](#️-安装前请务必阅读)
 
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
@@ -16,6 +16,19 @@ Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标
 ![标签页、彩色标签、双栏模式、移动文件和 Visor](docs/demo.gif)
 
 [观看视频](https://leeyc09.github.io/finder-mate/demo.mp4)
+
+## 两种模式
+
+|  | 基本模式 | 完整模式 |
+|---|---|---|
+| Mac 的安全功能 | **保持开启** | 关闭 SIP 和库验证 |
+| Finder 版本 | 不限（macOS 14 或更高版本） | 仅 `1865.1.20` |
+| 用 `⌘X` `⌘V` 移动文件、拷贝路径、右键菜单 | ✓ | ✓ |
+| 双栏模式 | ✓ 两个窗口并排 | ✓ 在一个窗口内 |
+| Visor | ✓ 简单版：没有滑动效果，每次打开新窗口 | ✓ |
+| 标签页栏、彩色标签、程序坞进度条 | – | ✓ |
+
+只有当 Mac 已满足条件时，`install.sh` 才会安装完整模式，否则安装基本模式。如要自行选择基本模式，请使用 `./install.sh --basic`。尚未在开启 SIP 的 Mac 上测试，[欢迎告诉我们结果](https://github.com/leeyc09/finder-mate/issues/new/choose)。基本模式的右键菜单需要先手动打开一次：在 Finder Mate 设置中点按**打开…**。
 
 ## 为什么要做它
 
@@ -27,17 +40,17 @@ Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标
 
 ## ⚠️ 安装前请务必阅读
 
-- **必须关闭 Mac 的安全功能。** Finder Mate 需要把代码放进 Finder，因此要关闭系统完整性保护（SIP）和库验证。这会**降低整台 Mac 的安全性**，而不只是 Finder。如果不清楚这意味着什么，最好不要安装。
+- **完整模式必须关闭 Mac 的安全功能。** Finder Mate 需要把代码放进 Finder，因此要关闭系统完整性保护（SIP）和库验证。这会**降低整台 Mac 的安全性**，而不只是 Finder。如果不清楚这意味着什么，最好不要安装。
 - 不建议在工作用 Mac 或存有重要数据的 Mac 上使用。
-- 这是个人制作的早期版本（0.3.1），只在一台 Mac 上测试过。不提供任何担保，请先备份。
+- 这是个人制作的早期版本（0.4），只在一台 Mac 上测试过。不提供任何担保，请先备份。
 
 ## 系统要求
 
 | 项目 | 要求 |
 |---|---|
 | Mac | Apple 芯片（不支持 Intel） |
-| macOS | **仅在 27.2 上测试过** |
-| Finder | 版本 `1865.1.20`。其他版本不会载入 Finder |
+| macOS | 14 或更高版本。**仅在 27.2 上测试过** |
+| Finder | 基本模式：版本不限。完整模式：仅 `1865.1.20` |
 | 开发工具 | 仅自行构建时需要：Xcode 和 `Apple Development` 证书 |
 
 查看 Finder 版本：
@@ -49,6 +62,8 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 自行构建需要证书。在 Xcode 的 **Settings → Accounts** 中添加 Apple 账户，然后选择 **Manage Certificates… → + → Apple Development**。使用下载版则不需要 Xcode 和证书。
 
 ## 功能
+
+标签页相关功能、彩色标签、彩色边栏和程序坞进度条仅在完整模式下可用。
 
 | 功能 | 用法 |
 |---|---|
@@ -89,7 +104,7 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 
 ## 安装
 
-### 1. 更改安全设置
+### 1. 更改安全设置 (仅完整模式)
 
 我用来测试的 Mac 使用了以下三项设置。是否只需其中一部分，尚未确认。
 
@@ -160,7 +175,7 @@ open ~/Applications/"Finder Mate.app"
 
 如果 macOS 询问是否允许“脚本添加”命令，请选择允许。为 Finder 添加功能需要它。
 
-当**通用**标签页中的状态显示**正在运行**时，安装就完成了。
+当**通用**标签页中的状态显示**正在运行**（基本模式下为**基本模式**）时，安装就完成了。
 
 App 只在检查更新时连接互联网。每天一次以及每次启动时，它会向 GitHub 查询最新版本号。可以在**通用 → 每天检查一次更新**中关闭。它不会发送文件或设置信息，但与任何连接一样，GitHub 能看到你的 IP 地址。
 
@@ -170,7 +185,9 @@ App 只在检查更新时连接互联网。每天一次以及每次启动时，�
 
 | 问题 | 检查事项 |
 |---|---|
-| 状态：**不支持的 Finder 版本** | 不支持此 Finder 版本。macOS 更新后可能会出现 |
+| 状态：**不支持的 Finder 版本** | 完整模式不支持此 Finder 版本。macOS 更新后可能会出现。运行 `./install.sh --basic` 即可使用基本模式 |
+| 没有标签页栏或颜色 | 仅在完整模式下可用。请参阅[两种模式](#两种模式) |
+| 基本模式下没有右键菜单 | 在设置中点按**打开…** |
 | 状态：**签名不一致，无法载入** | 用同一证书重新运行 `inside/build.sh` 和 `inside/build.sh payload`，然后重新安装 |
 | 状态：**需要 Finder 的自动化权限** | 检查自动化权限 |
 | `⌘X`、`⌘V` 不起作用 | 检查辅助功能权限 |
@@ -191,14 +208,14 @@ git pull && ./install.sh
 
 ## 移除
 
-1. 在设置中关闭**在 Finder 内运行**和**登录时打开**，然后退出 App。
+1. 在设置中关闭**在 Finder 内运行**（完整模式）和**登录时打开**，然后退出 App。
 2. 删除文件。
    ```bash
    sudo rm -rf /Library/ScriptingAdditions/FinderMate.osax
    rm -rf ~/Applications/"Finder Mate.app" ~/Library/"Application Support"/"Finder Mate"
    defaults delete local.findermate
    ```
-3. 恢复安全设置。**除非其他 App 需要保持关闭，否则请务必恢复。**
+3. 如果为完整模式更改过安全设置，请恢复。**除非其他 App 需要保持关闭，否则请务必恢复。**
    ```bash
    sudo defaults delete /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation
    sudo nvram -d boot-args

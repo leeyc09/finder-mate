@@ -6,7 +6,7 @@
 "status.on" = "En funcionamiento";
 "status.off" = "Desactivado";
 "status.totalfinder" = "En pausa mientras TotalFinder está abierto";
-"status.missing" = "El complemento para Finder no está instalado";
+"status.basic" = "Modo básico";
 "status.waiting" = "Esperando a Finder";
 "status.crashed" = "Detenido porque Finder se cerró dos veces";
 "status.untested" = "Versión de Finder no compatible (%@)";
@@ -19,6 +19,10 @@
 "login" = "Abrir al iniciar sesión";
 "inside" = "Funcionar dentro de Finder";
 "inside.note" = "La barra de pestañas, Visor, los colores, el menú contextual y la barra del Dock dependen de esta opción.";
+"basic.note" = "Puedes mover archivos con ⌘X y ⌘V y usar el menú contextual, el modo dual y un Visor sencillo. Las funciones de seguridad del Mac siguen activadas.";
+"menu.enable" = "Hay que activar el menú contextual en macOS";
+"menu.enable.open" = "Activar…";
+"basic.need" = "Las opciones atenuadas necesitan el modo completo, que exige desactivar funciones de seguridad del Mac. Consulta el README.";
 "cut" = "Mover archivos con ⌘X y ⌘V";
 "context" = "Añadir Cortar y Copiar ruta al menú contextual";
 "dock" = "Mostrar el progreso de copia en el icono del Dock";

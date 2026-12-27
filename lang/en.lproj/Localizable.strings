@@ -6,7 +6,7 @@
 "status.on" = "Running";
 "status.off" = "Off";
 "status.totalfinder" = "Paused while TotalFinder is running";
-"status.missing" = "The Finder add-on is not installed";
+"status.basic" = "Basic mode";
 "status.waiting" = "Waiting for Finder";
 "status.crashed" = "Stopped because Finder quit twice";
 "status.untested" = "Unsupported Finder version (%@)";
@@ -19,6 +19,10 @@
 "login" = "Open at login";
 "inside" = "Work inside Finder";
 "inside.note" = "The tab bar, Visor, colors, right-click menu and Dock bar all depend on this.";
+"basic.note" = "Moving files with ⌘X and ⌘V, the right-click menu, dual mode and a simple Visor work. Your Mac keeps its security features on.";
+"menu.enable" = "The right-click menu has to be turned on in macOS";
+"menu.enable.open" = "Turn On…";
+"basic.need" = "These options need full mode, which requires security features of the Mac to be off. See the README.";
 "cut" = "Move files with ⌘X and ⌘V";
 "context" = "Add Cut and Copy Path to the right-click menu";
 "dock" = "Show copy progress on the Dock icon";

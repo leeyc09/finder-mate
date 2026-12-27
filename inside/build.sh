@@ -13,7 +13,8 @@ codesign --force --sign "$ID" $B 2>/dev/null
 TEAM=$(codesign -dvv $B 2>&1 | sed -n "s/^TeamIdentifier=//p")
 if [ "$1" = test ] || [ "$1" = payload ]; then      # nothing goes into Finder that has not survived the harness
   clang -arch arm64e -mmacosx-version-min=14.0 -fobjc-arc -Wno-arc-performSelector-leaks -framework Cocoa Harness.m -o build/harness; codesign --force --sign "$ID" build/harness 2>/dev/null
-  P=(); for n in 1 2 3 4 101 102 103 104 201 202; do build/harness $B $((n > 200 ? 60 : 150)) $n 2>build/harness$n.log & P+=($!); done; R=0; for q in "${P[@]}"; do wait $q || R=1; done
+  R=0; for half in "1 2 101 102 201" "3 4 103 104 202"; do      # all ten at once keep the window server so busy that the colors come seconds late
+    P=(); for n in $half; do build/harness $B $((n > 200 ? 60 : 150)) $n 2>build/harness$n.log & P+=($!); done; for q in "${P[@]}"; do wait $q || R=1; done; done
   [ $R = 0 ] || { echo "the harness failed: not installed"; exit 1; }; [ "$1" = test ] && exit
 fi
 if [ "$1" = payload ]; then

@@ -19,6 +19,7 @@ You need Xcode and an `Apple Development` certificate. [SPEC.md](SPEC.md) (in Ko
 |---|---|
 | `Sources` | The app in the menu bar (Swift) |
 | `inside` | The part that runs in Finder, and its loader (Objective-C) |
+| `menu` | The right-click menu of basic mode, a Finder extension (Swift) |
 | `lang` | The texts of the app |
 | `docs` | The website and the pictures |
 
