@@ -7,7 +7,13 @@
 macOS Finder에 **탭 막대, 듀얼 모드, 색상 라벨, Visor, 잘라내기, 경로 복사**를 더해 주는 앱입니다.
 
 > [!WARNING]
-> **설치 전에:** 두 가지 모드가 있습니다. **기본 모드**는 Mac의 보안 기능을 켜 둔 채로 씁니다. **전체 모드**는 **SIP와 라이브러리 검증을 꺼야** 해서 Mac 전체의 보안이 낮아지고, Finder `1865.1.20`(macOS 27.2)에서만 작동합니다. Apple Silicon이 필요하고, Apple의 공증을 받지 않았으며, Mac 한 대에서만 시험했습니다. [자세히](#️-설치-전에-꼭-읽어-주세요)
+> **설치 전에 확인하세요.**
+>
+> - **기본 모드**는 Mac의 보안 기능을 켜 둔 채로 씁니다.
+> - **전체 모드**는 **SIP와 라이브러리 검증을 꺼야** 합니다. Mac 전체의 보안이 낮아집니다.
+> - Apple Silicon이 필요합니다. Apple의 공증은 받지 않았고, Mac 한 대에서만 시험했습니다.
+>
+> [자세히 읽기](#️-설치-전에-꼭-읽어-주세요)
 
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
@@ -28,7 +34,15 @@ macOS Finder에 **탭 막대, 듀얼 모드, 색상 라벨, Visor, 잘라내기,
 | Visor | ✓ 간단한 방식: 미끄러지는 효과 없이 열 때마다 새 창 | ✓ |
 | 탭 막대, 색상 라벨, Dock 막대 | – | ✓ |
 
-`install.sh`는 이미 조건이 갖춰진 Mac에만 전체 모드를 설치하고, 아니면 기본 모드를 설치합니다. 기본 모드를 직접 고르려면 `./install.sh --basic`을 쓰세요. SIP를 켠 Mac에서는 아직 시험하지 못했습니다. [결과를 알려 주세요](https://github.com/leeyc09/finder-mate/issues/new/choose). 기본 모드의 오른쪽 클릭 메뉴는 처음 한 번 직접 켜야 합니다. Finder Mate 설정의 **켜기…**를 누르세요.
+**어느 모드로 설치되나요?**
+
+- 조건이 이미 갖춰진 Mac에는 전체 모드가, 그 밖의 Mac에는 기본 모드가 설치됩니다.
+- 기본 모드를 직접 고르려면 `./install.sh --basic`을 실행하세요.
+
+**기본 모드를 쓴다면**
+
+- 오른쪽 클릭 메뉴는 처음 한 번 켜야 합니다. Finder Mate 설정에서 <b>켜기…</b>를 누르세요.
+- SIP를 켠 Mac에서는 아직 시험하지 못했습니다. [결과를 알려 주세요](https://github.com/leeyc09/finder-mate/issues/new/choose).
 
 ## 왜 만들었나요?
 
@@ -40,9 +54,16 @@ TotalFinder의 코드, 이미지, 라이선스 기능은 들어 있지 않습니
 
 ## ⚠️ 설치 전에 꼭 읽어 주세요
 
-- **전체 모드를 쓰려면 Mac의 보안 기능을 꺼야 합니다.** Finder 안에 코드를 넣는 방식이라 시스템 무결성 보호(SIP)와 라이브러리 검증을 끈 상태가 필요합니다. 이 설정은 Finder뿐 아니라 **Mac 전체의 보안을 낮춥니다.** 무슨 뜻인지 잘 모르겠다면 설치하지 않는 것이 좋습니다.
+**전체 모드를 쓰려면 Mac의 보안 기능을 꺼야 합니다.**
+
+Finder 안에 코드를 넣는 방식이라 시스템 무결성 보호(SIP)와 라이브러리 검증을 꺼야 합니다.<br>
+Finder뿐 아니라 **Mac 전체의 보안이 낮아집니다.** 무슨 뜻인지 잘 모르겠다면 기본 모드를 쓰세요.
+
+**두 모드 모두**
+
 - 회사 Mac이나 중요한 자료가 있는 Mac에는 권하지 않습니다.
-- 개인이 만든 초기 버전(0.4)이고, 시험한 Mac은 한 대입니다. 문제가 생겨도 책임질 수 없으니 먼저 백업해 주세요.
+- 개인이 만든 초기 버전(0.4)이고, 시험한 Mac은 한 대입니다.
+- 문제가 생겨도 책임질 수 없으니 먼저 백업해 주세요.
 
 ## 필요한 환경
 
@@ -59,11 +80,24 @@ Finder 버전은 이렇게 확인합니다.
 defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
 ```
 
-직접 빌드하려면 인증서가 필요합니다. Xcode의 **Settings → Accounts**에서 Apple 계정을 추가하고 **Manage Certificates… → + → Apple Development**로 만듭니다. 내려받아 설치할 때는 Xcode와 인증서가 필요 없습니다.
+**직접 빌드할 때만** 인증서가 필요합니다. 내려받아 설치할 때는 Xcode도 인증서도 필요 없습니다.
+
+1. Xcode의 **Settings → Accounts**에서 Apple 계정을 추가합니다.
+2. **Manage Certificates… → + → Apple Development**를 고릅니다.
 
 ## 기능
 
-탭과 관련된 기능, 색상 라벨, 컬러 사이드바, Dock 진행 막대는 전체 모드에서만 됩니다.
+### 두 모드 모두
+
+| 기능 | 사용법 |
+|---|---|
+| 듀얼 모드 | `⌘U`. 두 폴더를 나란히 보기 |
+| 잘라내기 | `⌘X` 후 `⌘V`, 또는 오른쪽 클릭 메뉴 |
+| 경로 복사 | 오른쪽 클릭 → 경로 복사. 경로, URL, HFS, Windows, 이름 |
+| Visor | <kbd>⌃⌥V</kbd>. 어느 앱에서든 화면 아래에서 Finder가 올라옴 |
+| 업데이트 알림 | 하루에 한 번 확인하고 새 버전이 있으면 알려 줌. 설치는 직접 |
+
+### 전체 모드만
 
 | 기능 | 사용법 |
 |---|---|
@@ -73,14 +107,9 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 | 탭 되살리기 | Finder를 다시 켜면 열려 있던 창과 탭이 돌아옴 |
 | 얇은 탭 막대 | 설정 → 탭 (기본 꺼짐) |
 | 번호로 탭 바꾸기 | `⌘1`~`⌘9` (기본 꺼짐) |
-| 듀얼 모드 | `⌘U`. 두 폴더를 나란히 보기 |
-| 잘라내기 | `⌘X` 후 `⌘V`, 또는 오른쪽 클릭 메뉴 |
-| 경로 복사 | 오른쪽 클릭 → 경로 복사. 경로, URL, HFS, Windows, 이름 |
 | 색상 라벨 | 태그 색을 파일 이름에 칠함 |
 | 컬러 사이드바 | 사이드바 기호를 실제 폴더 아이콘으로 바꿈 |
-| Visor | <kbd>⌃⌥V</kbd>. 어느 앱에서든 화면 아래에서 Finder가 올라옴 |
 | Dock 진행 막대 | 파일을 복사할 때 Dock의 Finder 아이콘에 표시 |
-| 업데이트 알림 | 하루에 한 번 확인하고 새 버전이 있으면 알려 줌. 설치는 직접 |
 
 ### 듀얼 모드
 ![듀얼 모드](docs/dual.png)
@@ -108,11 +137,12 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 
 시험한 Mac의 설정은 아래 세 가지입니다. 이 가운데 일부만으로 충분한지는 확인하지 못했습니다.
 
-1. Mac을 끈 뒤 전원 버튼을 길게 눌러 **옵션 → 계속**으로 복구 모드에 들어갑니다. **유틸리티 → 터미널**에서 실행하고 재시동합니다.
+1. Mac을 끈 뒤 전원 버튼을 길게 누르고 **옵션 → 계속**을 골라 복구 모드로 들어갑니다.
+2. **유틸리티 → 터미널**을 열어 실행하고 재시동합니다.
    ```bash
    csrutil disable
    ```
-2. 재시동한 뒤 터미널에서 실행하고, 다시 한 번 재시동합니다.
+3. 재시동한 뒤 터미널에서 실행하고, 다시 한 번 재시동합니다.
    ```bash
    sudo defaults write /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation -bool true
    sudo nvram boot-args=-arm64e_preview_abi
@@ -121,7 +151,13 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 
 ### 2. 설치하기
 
-**내려받기 (Xcode 필요 없음).** [최신 릴리스](https://github.com/leeyc09/finder-mate/releases/latest)에서 `FinderMate-<버전>.zip`을 받아 풉니다. 터미널에 `bash`와 빈칸 하나를 입력하고, 폴더 안의 `install.sh`를 터미널 창으로 끌어다 놓은 뒤 Return을 누릅니다. 자세한 순서는 함께 든 **Read Me First.html**에 5개 언어로 있습니다.
+#### 방법 1. 내려받기 (Xcode 필요 없음)
+
+1. [최신 릴리스](https://github.com/leeyc09/finder-mate/releases/latest)에서 `FinderMate-<버전>.zip`을 받아 풉니다.
+2. 터미널에 `bash`와 빈칸 하나를 입력합니다.
+3. 폴더 안의 `install.sh`를 터미널 창으로 끌어다 놓고 Return을 누릅니다.
+
+자세한 순서는 함께 든 **Read Me First.html**에 5개 언어로 있습니다.
 
 받은 파일을 먼저 확인하려면, 이 명령의 결과가 릴리스 노트의 SHA-256과 같은지 비교하세요.
 
@@ -131,7 +167,7 @@ shasum -a 256 ~/Downloads/FinderMate-*.zip
 
 Apple의 공증을 받지 않은 파일이라 macOS가 막습니다. 설치 스크립트가 이를 설명하고, 차단을 풀기 전에 먼저 물어봅니다.
 
-**소스에서 빌드하기:**
+#### 방법 2. 소스에서 빌드하기
 
 ```bash
 git clone https://github.com/leeyc09/finder-mate.git
@@ -139,7 +175,13 @@ cd finder-mate
 ./install.sh
 ```
 
-`install.sh`는 먼저 이 Mac을 확인해 빠진 것을 알려 주고, 앱을 빌드하고 시험한 뒤 설치합니다. 보안 설정은 바꾸지 않습니다. `/Library/ScriptingAdditions`에 설치할 것이 있으면 macOS가 암호를 물어봅니다. 확인만 하려면 `./install.sh --check`를 실행하세요.
+`install.sh`가 하는 일은 이렇습니다.
+
+1. 이 Mac을 확인하고 빠진 것을 알려 줍니다.
+2. 앱을 빌드하고 시험합니다.
+3. 앱을 설치합니다. `/Library/ScriptingAdditions`에 넣을 것이 있으면 macOS가 암호를 물어봅니다.
+
+보안 설정은 바꾸지 않습니다. 확인만 하려면 `./install.sh --check`를 실행하세요.
 
 <details>
 <summary>직접 설치하기</summary>
@@ -177,9 +219,12 @@ TotalFinder를 쓰고 있다면 먼저 종료하고 로그인 항목에서도 �
 
 설정의 **일반** 탭에서 상태가 **작동 중**(기본 모드에서는 **기본 모드**)이면 설치가 끝난 것입니다.
 
-앱은 업데이트를 확인할 때만 인터넷에 접속합니다. 하루에 한 번, 그리고 앱을 켤 때 GitHub에 최신 버전 번호를 물어보며 설정의 **일반 → 하루에 한 번 업데이트 확인**에서 끌 수 있습니다. 파일이나 설정 정보는 보내지 않습니다. 다만 여느 접속처럼 GitHub에 IP 주소는 보입니다.
+### 인터넷 연결과 개인정보
 
-열려 있던 폴더의 경로는 탭을 되살리는 데 쓰려고 이 Mac의 `~/Library/Application Support/Finder Mate/tabs.json`에만 저장합니다. **설정 → 탭**에서 되살리기를 끄면 지워집니다.
+- **인터넷은 업데이트를 확인할 때만 씁니다.** 하루에 한 번, 그리고 앱을 켤 때 GitHub에 최신 버전 번호를 물어봅니다.
+- **파일이나 설정 정보는 보내지 않습니다.** 다만 여느 접속처럼 GitHub에 IP 주소는 보입니다.
+- **끄는 곳:** 설정의 **일반 → 하루에 한 번 업데이트 확인**
+- **열려 있던 폴더의 경로는 이 Mac에만 저장합니다.** 탭을 되살리는 데 쓰며, **설정 → 탭**에서 되살리기를 끄면 지워집니다.<br>저장 위치: `~/Library/Application Support/Finder Mate/tabs.json`
 
 ## 문제가 생기면
 
@@ -187,7 +232,7 @@ TotalFinder를 쓰고 있다면 먼저 종료하고 로그인 항목에서도 �
 |---|---|
 | 상태가 **지원하지 않는 Finder 버전** | 전체 모드가 지원하지 않는 Finder 버전입니다. macOS 업데이트 뒤에 나올 수 있습니다. `./install.sh --basic`을 실행하면 기본 모드로 쓸 수 있습니다 |
 | 탭 막대나 색상이 안 보임 | 전체 모드에서만 됩니다. [두 가지 모드](#두-가지-모드)를 확인하세요 |
-| 기본 모드에서 오른쪽 클릭 메뉴가 없음 | 설정에서 **켜기…**를 누릅니다 |
+| 기본 모드에서 오른쪽 클릭 메뉴가 없음 | 설정에서 <b>켜기…</b>를 누릅니다 |
 | 상태가 **서명이 달라 넣지 못함** | `inside/build.sh`와 `inside/build.sh payload`를 같은 인증서로 다시 빌드하고 설치합니다 |
 | 상태가 **Finder 자동화 권한이 필요함** | 자동화 권한을 확인합니다 |
 | `⌘X`, `⌘V`가 안 됨 | 손쉬운 사용 권한을 확인합니다 |
@@ -233,7 +278,13 @@ git pull && ./install.sh
 
 ## 의견 보내기
 
-설치가 됐나요, 안 됐나요? [설치 결과](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml)를 알려 주세요. [버그](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml)와 [번역 수정](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml)도 받습니다. 코드는 [CONTRIBUTING.md](CONTRIBUTING.md), 보안 문제는 [SECURITY.md](SECURITY.md)를 봐 주세요.
+설치가 됐나요, 안 됐나요? 어느 쪽이든 알려 주시면 도움이 됩니다.
+
+- [설치 결과 보내기](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml)
+- [버그 알리기](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml)
+- [번역 고치기](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml)
+- 코드 기여: [CONTRIBUTING.md](CONTRIBUTING.md)
+- 보안 문제: [SECURITY.md](SECURITY.md)
 
 ## 후원
 

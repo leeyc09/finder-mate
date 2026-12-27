@@ -7,7 +7,13 @@
 Finder Mate añade a Finder, en macOS, una **barra de pestañas, modo dual, etiquetas de color, Visor, cortar y pegar, y copia de rutas**.
 
 > [!WARNING]
-> **Antes de instalar:** hay dos modos. El **modo básico** deja activadas las funciones de seguridad del Mac. El **modo completo** exige **desactivar SIP y la validación de bibliotecas**, lo que reduce la seguridad de todo el Mac, y solo funciona con Finder `1865.1.20` (macOS 27.2). Finder Mate necesita un chip de Apple, no está notarizado por Apple y se ha probado en un solo Mac. [Más información](#️-lee-esto-antes-de-instalar)
+> **Antes de instalar**
+>
+> - El **modo básico** deja activadas las funciones de seguridad del Mac.
+> - El **modo completo** exige **desactivar SIP y la validación de bibliotecas**. Esto reduce la seguridad de todo el Mac.
+> - Necesita un chip de Apple. No está notarizado por Apple y se ha probado en un solo Mac.
+>
+> [Más información](#️-lee-esto-antes-de-instalar)
 
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
@@ -28,7 +34,15 @@ Finder Mate añade a Finder, en macOS, una **barra de pestañas, modo dual, etiq
 | Visor | ✓ sencillo: sin deslizamiento y con una ventana nueva cada vez | ✓ |
 | Barra de pestañas, etiquetas de color, barra del Dock | – | ✓ |
 
-`install.sh` instala el modo completo solo si tu Mac ya lo permite; si no, instala el modo básico. Para elegir tú el modo básico, usa `./install.sh --basic`. Aún no se ha probado en un Mac con SIP activado: [cuéntanos cómo te fue](https://github.com/leeyc09/finder-mate/issues/new/choose). En el modo básico hay que activar una vez el menú contextual: ajustes de Finder Mate → **Activar…**.
+**¿Qué modo se instala?**
+
+- Si tu Mac ya permite el modo completo, se instala ese. Si no, se instala el básico.
+- Para elegir tú el modo básico, ejecuta `./install.sh --basic`.
+
+**Si usas el modo básico**
+
+- Activa una vez el menú contextual: ajustes de Finder Mate → **Activar…**.
+- Aún no se ha probado en un Mac con SIP activado. [Cuéntanos cómo te fue](https://github.com/leeyc09/finder-mate/issues/new/choose).
 
 ## Por qué existe
 
@@ -40,9 +54,16 @@ No contiene código, imágenes ni funciones de licencia de TotalFinder. Es un pr
 
 ## ⚠️ Lee esto antes de instalar
 
-- **El modo completo exige desactivar funciones de seguridad del Mac.** Finder Mate introduce código en Finder, y para ello la protección de integridad del sistema (SIP) y la validación de bibliotecas deben estar desactivadas. Esto **reduce la seguridad de todo el Mac**, no solo de Finder. Si no tienes claro qué significa, es mejor no instalarlo.
+**El modo completo exige desactivar funciones de seguridad del Mac.**
+
+Introduce código en Finder, y para ello la protección de integridad del sistema (SIP) y la validación de bibliotecas deben estar desactivadas.<br>
+Esto **reduce la seguridad de todo el Mac**, no solo de Finder. Si no tienes claro qué significa, usa el modo básico.
+
+**En ambos modos**
+
 - No se recomienda en un Mac de trabajo ni en uno con datos importantes.
-- Es una versión temprana (0.4), hecha por una persona y probada en un solo Mac. No tiene garantía, así que haz antes una copia de seguridad.
+- Es una versión temprana (0.4), hecha por una persona y probada en un solo Mac.
+- No tiene garantía, así que haz antes una copia de seguridad.
 
 ## Requisitos
 
@@ -59,11 +80,24 @@ Para ver tu versión de Finder:
 defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
 ```
 
-Para compilarlo necesitas un certificado. Añade tu cuenta de Apple en Xcode, en **Settings → Accounts**, y elige **Manage Certificates… → + → Apple Development**. La versión descargable no necesita ni Xcode ni certificado.
+Necesitas un certificado **solo para compilarlo tú**. La versión descargable no necesita ni Xcode ni certificado.
+
+1. En Xcode, abre **Settings → Accounts** y añade tu cuenta de Apple.
+2. Elige **Manage Certificates… → + → Apple Development**.
 
 ## Funciones
 
-Todo lo relativo a las pestañas, las etiquetas y la barra lateral en color y la barra de progreso del Dock requieren el modo completo.
+### En ambos modos
+
+| Función | Cómo se usa |
+|---|---|
+| Modo dual | `⌘U`. Muestra dos carpetas lado a lado |
+| Cortar y pegar | `⌘X` y luego `⌘V`, o el menú contextual |
+| Copiar ruta | Clic derecho → Copiar ruta. Ruta, URL, HFS, Windows o nombre |
+| Visor | <kbd>⌃⌥V</kbd>. Finder sube desde la parte inferior de la pantalla, desde cualquier app |
+| Aviso de actualizaciones | Comprueba una vez al día y te avisa si hay una versión nueva. La instalas tú |
+
+### Solo en el modo completo
 
 | Función | Cómo se usa |
 |---|---|
@@ -73,14 +107,9 @@ Todo lo relativo a las pestañas, las etiquetas y la barra lateral en color y la
 | Restaurar pestañas | Tus ventanas y pestañas vuelven al reiniciar Finder |
 | Barra de pestañas compacta | Ajustes → Pestañas (desactivada por omisión) |
 | Cambiar de pestaña por número | De `⌘1` a `⌘9` (desactivado por omisión) |
-| Modo dual | `⌘U`. Muestra dos carpetas lado a lado |
-| Cortar y pegar | `⌘X` y luego `⌘V`, o el menú contextual |
-| Copiar ruta | Clic derecho → Copiar ruta. Ruta, URL, HFS, Windows o nombre |
 | Etiquetas de color | Colorea los nombres de archivo según su etiqueta |
 | Barra lateral en color | Muestra iconos de carpeta reales en lugar de símbolos |
-| Visor | <kbd>⌃⌥V</kbd>. Finder sube desde la parte inferior de la pantalla, desde cualquier app |
 | Barra de progreso en el Dock | Muestra el progreso de copia en el icono de Finder |
-| Aviso de actualizaciones | Comprueba una vez al día y te avisa si hay una versión nueva. La instalas tú |
 
 ### Modo dual
 ![Modo dual](docs/dual.png)
@@ -108,11 +137,12 @@ Las traducciones están en `lang/*.lproj/Localizable.strings`. Si algo suena rar
 
 El Mac de pruebas tiene los tres ajustes siguientes. No he comprobado si bastaría con algunos de ellos.
 
-1. Apaga el Mac, mantén pulsado el botón de encendido y ve a **Opciones → Continuar** para entrar en la recuperación. Abre **Utilidades → Terminal**, ejecuta esto y reinicia.
+1. Apaga el Mac, mantén pulsado el botón de encendido y elige **Opciones → Continuar** para entrar en la recuperación.
+2. Abre **Utilidades → Terminal**, ejecuta esto y reinicia.
    ```bash
    csrutil disable
    ```
-2. Después de reiniciar, ejecuta esto en Terminal y reinicia otra vez.
+3. Después de reiniciar, ejecuta esto en Terminal y reinicia otra vez.
    ```bash
    sudo defaults write /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation -bool true
    sudo nvram boot-args=-arm64e_preview_abi
@@ -121,7 +151,13 @@ El Mac de pruebas tiene los tres ajustes siguientes. No he comprobado si bastar�
 
 ### 2. Instalar
 
-**Descarga (sin Xcode).** Obtén `FinderMate-<versión>.zip` en la [última versión](https://github.com/leeyc09/finder-mate/releases/latest) y ábrelo. En Terminal, escribe `bash` y un espacio, arrastra `install.sh` desde la carpeta a la ventana y pulsa Intro. **Read Me First.html** explica los pasos en cinco idiomas.
+#### Opción 1. Descargar (sin Xcode)
+
+1. Obtén `FinderMate-<versión>.zip` en la [última versión](https://github.com/leeyc09/finder-mate/releases/latest) y ábrelo.
+2. En Terminal, escribe `bash` y un espacio.
+3. Arrastra `install.sh` desde la carpeta a la ventana de Terminal y pulsa Intro.
+
+**Read Me First.html**, en la misma carpeta, explica los pasos en cinco idiomas.
 
 Para comprobar antes la descarga, compara el resultado de este comando con el SHA-256 de las notas de la versión:
 
@@ -131,7 +167,7 @@ shasum -a 256 ~/Downloads/FinderMate-*.zip
 
 La descarga no está notarizada por Apple, así que macOS la bloquea. El instalador lo explica y pregunta antes de quitar el bloqueo.
 
-**O compílalo desde el código fuente:**
+#### Opción 2. Compilar desde el código fuente
 
 ```bash
 git clone https://github.com/leeyc09/finder-mate.git
@@ -139,7 +175,13 @@ cd finder-mate
 ./install.sh
 ```
 
-`install.sh` comprueba primero este Mac y te dice qué falta. Después compila la app, la prueba y la instala. No cambia los ajustes de seguridad. macOS pide la contraseña cuando hay que instalar algo en `/Library/ScriptingAdditions`. Para hacer solo las comprobaciones, usa `./install.sh --check`.
+Qué hace `install.sh`:
+
+1. Comprueba este Mac y te dice qué falta.
+2. Compila la app y la prueba.
+3. La instala. macOS pide la contraseña si hay que poner algo en `/Library/ScriptingAdditions`.
+
+No cambia los ajustes de seguridad. Para hacer solo las comprobaciones, usa `./install.sh --check`.
 
 <details>
 <summary>Instalar a mano</summary>
@@ -177,9 +219,12 @@ Si macOS pregunta si quieres permitir un comando de «adición de scripts», per
 
 La instalación ha terminado cuando el estado de la pestaña **General** es **En funcionamiento** (o **Modo básico**, en el modo básico).
 
-La app solo usa internet para buscar actualizaciones. Una vez al día, y cada vez que se abre, pregunta a GitHub cuál es la última versión. Puedes desactivarlo en **General → Buscar actualizaciones una vez al día**. No envía nada sobre tus archivos ni tus ajustes, pero GitHub ve tu dirección IP, como en cualquier conexión.
+### Internet y privacidad
 
-Para restaurar las pestañas, guarda las rutas de las carpetas abiertas solo en este Mac, en `~/Library/Application Support/Finder Mate/tabs.json`. El archivo se borra al desactivar la función en **Ajustes → Pestañas**.
+- **Solo usa internet para buscar actualizaciones.** Una vez al día, y cada vez que se abre, pregunta a GitHub cuál es la última versión.
+- **No envía nada sobre tus archivos ni tus ajustes.** GitHub ve tu dirección IP, como en cualquier conexión.
+- **Para desactivarlo:** **General → Buscar actualizaciones una vez al día**
+- **Las rutas de las carpetas abiertas se quedan en este Mac.** Sirven para restaurar las pestañas y se borran al desactivar la función en **Ajustes → Pestañas**.<br>Se guardan en: `~/Library/Application Support/Finder Mate/tabs.json`
 
 ## Solución de problemas
 
@@ -233,7 +278,13 @@ Compila e instala la versión nueva, y Finder cambia a ella al instante. El scri
 
 ## Opiniones
 
-¿Ha funcionado o no? Envía el [resultado de la instalación](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml). También puedes avisar de un [error](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml) o corregir una [traducción](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml). Para el código, consulta [CONTRIBUTING.md](CONTRIBUTING.md); para problemas de seguridad, [SECURITY.md](SECURITY.md).
+¿Ha funcionado o no? En ambos casos nos ayuda saberlo.
+
+- [Enviar el resultado de la instalación](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml)
+- [Avisar de un error](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml)
+- [Corregir una traducción](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml)
+- Código: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Problemas de seguridad: [SECURITY.md](SECURITY.md)
 
 ## Apoyo
 

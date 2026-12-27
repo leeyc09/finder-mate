@@ -7,7 +7,13 @@
 macOSのFinderに**タブバー、デュアルモード、カラーラベル、Visor、カット＆ペースト、パスのコピー**を加えるアプリです。
 
 > [!WARNING]
-> **インストールの前に：** 2つのモードがあります。**基本モード**はMacの保護機能をオンにしたまま使えます。**フルモード**は**SIPとライブラリ検証をオフにする必要があり**、Mac全体の安全性が下がります。動作するのはFinder `1865.1.20`（macOS 27.2）だけです。Appleシリコンが必要で、Appleの公証は受けておらず、確認したMacは1台だけです。[詳しく](#️-インストール前に必ずお読みください)
+> **インストールの前に**
+>
+> - **基本モード**は、Macの保護機能をオンにしたまま使えます。
+> - **フルモード**は、**SIPとライブラリ検証をオフにする必要があります**。Mac全体の安全性が下がります。
+> - Appleシリコンが必要です。Appleの公証は受けておらず、確認したMacは1台だけです。
+>
+> [詳しく読む](#️-インストール前に必ずお読みください)
 
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
@@ -28,7 +34,15 @@ macOSのFinderに**タブバー、デュアルモード、カラーラベル、V
 | Visor | ✓ シンプル版：スライドなし、毎回新しいウインドウ | ✓ |
 | タブバー、カラーラベル、Dockのバー | – | ✓ |
 
-`install.sh`は、条件がすでにそろっているMacにだけフルモードを入れ、それ以外では基本モードを入れます。自分で基本モードを選ぶには`./install.sh --basic`を使います。SIPがオンのMacではまだ確認できていません。[結果をお知らせください](https://github.com/leeyc09/finder-mate/issues/new/choose)。基本モードの右クリックメニューは、最初に一度オンにする必要があります。Finder Mateの設定で**オンにする…**を押してください。
+**どちらのモードになりますか？**
+
+- 条件がすでにそろっているMacにはフルモード、それ以外のMacには基本モードが入ります。
+- 自分で基本モードを選ぶには、`./install.sh --basic`を実行します。
+
+**基本モードを使う場合**
+
+- 右クリックメニューは、最初に一度オンにする必要があります。Finder Mateの設定で<b>オンにする…</b>を押してください。
+- SIPがオンのMacではまだ確認できていません。[結果をお知らせください](https://github.com/leeyc09/finder-mate/issues/new/choose)。
 
 ## 作った理由
 
@@ -40,9 +54,16 @@ TotalFinderのコード、画像、ライセンス機能は含まれていませ
 
 ## ⚠️ インストール前に必ずお読みください
 
-- **フルモードでは、Macの保護機能をオフにする必要があります。** Finderの中にコードを入れる方式のため、システム整合性保護（SIP）とライブラリ検証をオフにします。Finderだけでなく**Mac全体の安全性が下がります。** 意味がよくわからない場合は、インストールしないことをおすすめします。
+**フルモードでは、Macの保護機能をオフにする必要があります。**
+
+Finderの中にコードを入れる方式のため、システム整合性保護（SIP）とライブラリ検証をオフにします。<br>
+Finderだけでなく、**Mac全体の安全性が下がります。** 意味がよくわからない場合は、基本モードを使ってください。
+
+**どちらのモードでも**
+
 - 仕事用のMacや大切なデータのあるMacでは使わないでください。
-- 個人が作った初期バージョン（0.4）で、確認したMacは1台だけです。無保証ですので、先にバックアップを取ってください。
+- 個人が作った初期バージョン（0.4）で、確認したMacは1台だけです。
+- 無保証ですので、先にバックアップを取ってください。
 
 ## 必要な環境
 
@@ -59,11 +80,24 @@ Finderのバージョンは次のコマンドで確認できます。
 defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
 ```
 
-自分でビルドするには証明書が必要です。Xcodeの**Settings → Accounts**でAppleアカウントを追加し、**Manage Certificates… → + → Apple Development**で作ります。ダウンロード版にはXcodeも証明書も必要ありません。
+証明書が必要なのは、**自分でビルドする場合だけ**です。ダウンロード版にはXcodeも証明書も必要ありません。
+
+1. Xcodeの**Settings → Accounts**でAppleアカウントを追加します。
+2. **Manage Certificates… → + → Apple Development**を選びます。
 
 ## 機能
 
-タブに関する機能、カラーラベル、カラーサイドバー、Dockの進行状況バーはフルモード専用です。
+### 両方のモード
+
+| 機能 | 使い方 |
+|---|---|
+| デュアルモード | `⌘U`。2つのフォルダを並べて表示 |
+| カット＆ペースト | `⌘X`のあと`⌘V`、または右クリックメニュー |
+| パスをコピー | 右クリック → パスをコピー。パス、URL、HFS、Windows、名前 |
+| Visor | <kbd>⌃⌥V</kbd>。どのアプリからでも、画面の下からFinderが現れます |
+| アップデートのお知らせ | 1日1回確認し、新しいバージョンがあれば知らせます。インストールはご自身で |
+
+### フルモードのみ
 
 | 機能 | 使い方 |
 |---|---|
@@ -73,14 +107,9 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 | タブの復元 | Finderを再起動すると、開いていたウインドウとタブが戻ります |
 | 細いタブバー | 設定 → タブ（初期設定はオフ） |
 | 番号でタブを切り替え | `⌘1`〜`⌘9`（初期設定はオフ） |
-| デュアルモード | `⌘U`。2つのフォルダを並べて表示 |
-| カット＆ペースト | `⌘X`のあと`⌘V`、または右クリックメニュー |
-| パスをコピー | 右クリック → パスをコピー。パス、URL、HFS、Windows、名前 |
 | カラーラベル | ファイル名をタグの色で塗ります |
 | カラーサイドバー | サイドバーの記号を本物のフォルダアイコンに変えます |
-| Visor | <kbd>⌃⌥V</kbd>。どのアプリからでも、画面の下からFinderが現れます |
 | Dockの進行状況バー | コピーの進み具合をDockのFinderアイコンに表示 |
-| アップデートのお知らせ | 1日1回確認し、新しいバージョンがあれば知らせます。インストールはご自身で |
 
 ### デュアルモード
 ![デュアルモード](docs/dual.png)
@@ -108,11 +137,12 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 
 確認に使ったMacの設定は次の3つです。一部だけで足りるかどうかは確認していません。
 
-1. Macの電源を切り、電源ボタンを長押しして**オプション → 続ける**で復旧モードに入ります。**ユーティリティ → ターミナル**で実行し、再起動します。
+1. Macの電源を切り、電源ボタンを長押しして**オプション → 続ける**を選び、復旧モードに入ります。
+2. **ユーティリティ → ターミナル**を開いて実行し、再起動します。
    ```bash
    csrutil disable
    ```
-2. 再起動後、ターミナルで実行し、もう一度再起動します。
+3. 再起動後、ターミナルで実行し、もう一度再起動します。
    ```bash
    sudo defaults write /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation -bool true
    sudo nvram boot-args=-arm64e_preview_abi
@@ -121,7 +151,13 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 
 ### 2. インストールする
 
-**ダウンロード（Xcode不要）。** [最新リリース](https://github.com/leeyc09/finder-mate/releases/latest)から`FinderMate-<バージョン>.zip`を入手して展開します。ターミナルに`bash`と半角スペースを入力し、フォルダ内の`install.sh`をウインドウにドラッグしてReturnを押します。詳しい手順は同梱の**Read Me First.html**に5言語で書かれています。
+#### 方法1. ダウンロード（Xcode不要）
+
+1. [最新リリース](https://github.com/leeyc09/finder-mate/releases/latest)から`FinderMate-<バージョン>.zip`を入手して展開します。
+2. ターミナルに`bash`と半角スペースを入力します。
+3. フォルダ内の`install.sh`をターミナルのウインドウにドラッグし、Returnを押します。
+
+詳しい手順は、同梱の**Read Me First.html**に5言語で書かれています。
 
 ダウンロードしたファイルを先に確認するには、このコマンドの結果をリリースノートのSHA-256と比べてください。
 
@@ -131,7 +167,7 @@ shasum -a 256 ~/Downloads/FinderMate-*.zip
 
 Appleの公証を受けていないため、macOSがブロックします。スクリプトがそのことを説明し、解除する前に確認します。
 
-**ソースからビルドする場合：**
+#### 方法2. ソースからビルド
 
 ```bash
 git clone https://github.com/leeyc09/finder-mate.git
@@ -139,7 +175,13 @@ cd finder-mate
 ./install.sh
 ```
 
-`install.sh`は、まずこのMacを確認して足りないものを知らせ、アプリをビルドし、テストしてからインストールします。セキュリティ設定は変更しません。`/Library/ScriptingAdditions`にインストールするものがある場合は、macOSがパスワードを求めます。確認だけなら`./install.sh --check`を実行してください。
+`install.sh`は次のことを行います。
+
+1. このMacを確認し、足りないものを知らせます。
+2. アプリをビルドし、テストします。
+3. インストールします。`/Library/ScriptingAdditions`に入れるものがある場合は、macOSがパスワードを求めます。
+
+セキュリティ設定は変更しません。確認だけなら`./install.sh --check`を実行してください。
 
 <details>
 <summary>手動でインストール</summary>
@@ -177,9 +219,12 @@ TotalFinderを使っている場合は、先に終了し、ログイン項目か
 
 **一般**タブの状態が**動作中**（基本モードでは**基本モード**）になれば完了です。
 
-インターネットに接続するのは、アップデートを確認するときだけです。1日1回と起動時に、GitHubへ最新のバージョン番号を問い合わせます。**一般 → 1日1回アップデートを確認**でオフにできます。ファイルや設定の情報は送りませんが、通常の接続と同じくGitHubにはIPアドレスが見えます。
+### インターネット接続とプライバシー
 
-タブを復元するため、開いているフォルダのパスをこのMacの`~/Library/Application Support/Finder Mate/tabs.json`にだけ保存します。**設定 → タブ**で復元をオフにすると削除されます。
+- **インターネットに接続するのは、アップデートを確認するときだけです。** 1日1回と起動時に、GitHubへ最新のバージョン番号を問い合わせます。
+- **ファイルや設定の情報は送りません。** ただし、通常の接続と同じくGitHubにはIPアドレスが見えます。
+- **オフにする場所：** **一般 → 1日1回アップデートを確認**
+- **開いているフォルダのパスは、このMacにだけ保存します。** タブの復元に使い、**設定 → タブ**で復元をオフにすると削除されます。<br>保存場所：`~/Library/Application Support/Finder Mate/tabs.json`
 
 ## 困ったときは
 
@@ -187,7 +232,7 @@ TotalFinderを使っている場合は、先に終了し、ログイン項目か
 |---|---|
 | 状態が**未対応のFinderバージョン** | フルモードが対応していないFinderのバージョンです。macOSのアップデート後に起こることがあります。`./install.sh --basic`を実行すると基本モードで使えます |
 | タブバーや色が表示されない | フルモード専用です。[2つのモード](#2つのモード)をご覧ください |
-| 基本モードで右クリックメニューが出ない | 設定で**オンにする…**を押します |
+| 基本モードで右クリックメニューが出ない | 設定で<b>オンにする…</b>を押します |
 | 状態が**署名が一致しないため読み込めません** | 同じ証明書で`inside/build.sh`と`inside/build.sh payload`をもう一度実行し、インストールし直します |
 | 状態が**Finderのオートメーション許可が必要です** | オートメーションの許可を確認します |
 | `⌘X`、`⌘V`が効かない | アクセシビリティの許可を確認します |
@@ -233,7 +278,13 @@ git pull && ./install.sh
 
 ## ご意見
 
-インストールできましたか？ できなかった場合も、[結果](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml)をお知らせください。[バグ](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml)や[翻訳の修正](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml)も歓迎します。コードについては[CONTRIBUTING.md](CONTRIBUTING.md)、セキュリティの問題は[SECURITY.md](SECURITY.md)をご覧ください。
+インストールできましたか？ できなかった場合も、お知らせいただけると助かります。
+
+- [インストール結果を送る](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml)
+- [バグを報告する](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml)
+- [翻訳を直す](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml)
+- コード：[CONTRIBUTING.md](CONTRIBUTING.md)
+- セキュリティの問題：[SECURITY.md](SECURITY.md)
 
 ## 支援
 

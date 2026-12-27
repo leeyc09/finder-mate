@@ -7,7 +7,13 @@
 Finder Mate adds a **tab bar, dual mode, colored labels, a Visor, cut and paste, and path copying** to Finder on macOS.
 
 > [!WARNING]
-> **Before you install:** there are two modes. **Basic mode** leaves the security features of your Mac on. **Full mode** needs **SIP and library validation turned off**, which lowers the security of the whole Mac, and works only with Finder `1865.1.20` (macOS 27.2). Finder Mate needs Apple silicon, is not notarized by Apple, and has been tested on one Mac. [Read more](#️-read-this-before-you-install)
+> **Before you install**
+>
+> - **Basic mode** leaves the security features of your Mac on.
+> - **Full mode** needs **SIP and library validation turned off**. This lowers the security of the whole Mac.
+> - Finder Mate needs Apple silicon. It is not notarized by Apple, and has been tested on one Mac.
+>
+> [Read more](#️-read-this-before-you-install)
 
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
@@ -28,7 +34,15 @@ Finder Mate adds a **tab bar, dual mode, colored labels, a Visor, cut and paste,
 | Visor | ✓ simple: no slide, and a new window each time | ✓ |
 | Tab bar, color labels, Dock bar | – | ✓ |
 
-`install.sh` installs full mode only if your Mac already allows it, and basic mode otherwise. To choose basic mode yourself, use `./install.sh --basic`. Basic mode has not been tested yet on a Mac with SIP on; [tell us how it went](https://github.com/leeyc09/finder-mate/issues/new/choose). In basic mode, macOS asks you to turn on the right-click menu once: Finder Mate settings → **Turn On…**.
+**Which mode do I get?**
+
+- If your Mac already allows full mode, you get full mode. Otherwise, you get basic mode.
+- To choose basic mode yourself, run `./install.sh --basic`.
+
+**If you use basic mode**
+
+- Turn on the right-click menu once: Finder Mate settings → **Turn On…**.
+- It has not been tested yet on a Mac with SIP on. [Tell us how it went](https://github.com/leeyc09/finder-mate/issues/new/choose).
 
 ## Why it exists
 
@@ -40,9 +54,16 @@ It contains no code, images or licensing features from TotalFinder. This is a pe
 
 ## ⚠️ Read this before you install
 
-- **Full mode needs security features of your Mac to be off.** Finder Mate puts code into Finder, which requires System Integrity Protection (SIP) and library validation to be off. This **lowers the security of the whole Mac**, not only of Finder. If you are not sure what that means, it is better not to install it.
-- Do not use it on a work Mac or on a Mac with important data.
-- This is an early version (0.4) by one person, tested on one Mac. It comes with no warranty, so back up first.
+**Full mode needs security features of your Mac to be off.**
+
+It puts code into Finder, which requires System Integrity Protection (SIP) and library validation to be off.<br>
+This **lowers the security of the whole Mac**, not only of Finder. If you are not sure what that means, use basic mode.
+
+**Both modes**
+
+- Do not use Finder Mate on a work Mac or on a Mac with important data.
+- This is an early version (0.4) by one person, tested on one Mac.
+- It comes with no warranty, so back up first.
 
 ## Requirements
 
@@ -59,11 +80,24 @@ To see your Finder version:
 defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
 ```
 
-To build it yourself, you need a certificate. Add your Apple account in Xcode under **Settings → Accounts**, then choose **Manage Certificates… → + → Apple Development**. The download needs neither Xcode nor a certificate.
+You need a certificate **only to build it yourself**. The download needs neither Xcode nor a certificate.
+
+1. In Xcode, open **Settings → Accounts** and add your Apple account.
+2. Choose **Manage Certificates… → + → Apple Development**.
 
 ## Features
 
-Everything about tabs, the colored labels and sidebar, and the Dock progress bar need full mode.
+### Both modes
+
+| Feature | How to use it |
+|---|---|
+| Dual mode | `⌘U`. Shows two folders side by side |
+| Cut and paste | `⌘X`, then `⌘V`, or the right-click menu |
+| Copy Path | Right-click → Copy Path. Path, URL, HFS, Windows or name |
+| Visor | <kbd>⌃⌥V</kbd>. Finder slides up from the bottom of the screen, from any app |
+| Update notice | Checks once a day and tells you about a new version. You install it yourself |
+
+### Full mode only
 
 | Feature | How to use it |
 |---|---|
@@ -73,14 +107,9 @@ Everything about tabs, the colored labels and sidebar, and the Dock progress bar
 | Restore tabs | Your windows and tabs come back when Finder restarts |
 | Compact tab bar | Settings → Tabs (off by default) |
 | Switch tabs by number | `⌘1` to `⌘9` (off by default) |
-| Dual mode | `⌘U`. Shows two folders side by side |
-| Cut and paste | `⌘X`, then `⌘V`, or the right-click menu |
-| Copy Path | Right-click → Copy Path. Path, URL, HFS, Windows or name |
 | Colored labels | Fills file names with the color of their tag |
 | Colored sidebar | Shows real folder icons in place of the sidebar symbols |
-| Visor | <kbd>⌃⌥V</kbd>. Finder slides up from the bottom of the screen, from any app |
 | Dock progress bar | Shows copy progress on the Finder icon in the Dock |
-| Update notice | Checks once a day and tells you about a new version. You install it yourself |
 
 ### Dual mode
 ![Dual mode](docs/dual.png)
@@ -108,11 +137,12 @@ The translations are in `lang/*.lproj/Localizable.strings`. If something reads o
 
 The Mac I tested on has the three settings below. I have not checked whether some of them alone would be enough.
 
-1. Shut down the Mac, then hold the power button and go to **Options → Continue** to enter Recovery. Open **Utilities → Terminal**, run this, and restart.
+1. Shut down the Mac, hold the power button, and choose **Options → Continue** to enter Recovery.
+2. Open **Utilities → Terminal**, run this, and restart.
    ```bash
    csrutil disable
    ```
-2. After restarting, run this in Terminal and restart again.
+3. After restarting, run this in Terminal and restart again.
    ```bash
    sudo defaults write /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation -bool true
    sudo nvram boot-args=-arm64e_preview_abi
@@ -121,7 +151,13 @@ The Mac I tested on has the three settings below. I have not checked whether som
 
 ### 2. Install
 
-**Download (no Xcode needed).** Get `FinderMate-<version>.zip` from the [latest release](https://github.com/leeyc09/finder-mate/releases/latest) and open it. In Terminal, type `bash` and a space, drag `install.sh` from the folder onto the window, and press Return. **Read Me First.html** has the steps in five languages.
+#### Option 1. Download (no Xcode needed)
+
+1. Get `FinderMate-<version>.zip` from the [latest release](https://github.com/leeyc09/finder-mate/releases/latest) and open it.
+2. In Terminal, type `bash` and a space.
+3. Drag `install.sh` from the folder onto the Terminal window and press Return.
+
+**Read Me First.html**, in the same folder, has the steps in five languages.
 
 To check the download first, compare the result of this command with the SHA-256 in the release notes:
 
@@ -131,7 +167,7 @@ shasum -a 256 ~/Downloads/FinderMate-*.zip
 
 The download is not notarized by Apple, so macOS blocks it. The installer explains this and asks before it removes the block.
 
-**Or build it from source:**
+#### Option 2. Build it from source
 
 ```bash
 git clone https://github.com/leeyc09/finder-mate.git
@@ -139,7 +175,13 @@ cd finder-mate
 ./install.sh
 ```
 
-`install.sh` checks this Mac first and tells you what is missing. It then builds the app, tests it, and installs it. It never changes the security settings. macOS asks for your password when the part in `/Library/ScriptingAdditions` has to be installed. To run only the checks, use `./install.sh --check`.
+What `install.sh` does:
+
+1. Checks this Mac and tells you what is missing.
+2. Builds the app and tests it.
+3. Installs it. macOS asks for your password if something has to go into `/Library/ScriptingAdditions`.
+
+It never changes the security settings. To run only the checks, use `./install.sh --check`.
 
 <details>
 <summary>Install by hand</summary>
@@ -177,9 +219,12 @@ If macOS asks whether to allow a “scripting addition” command, allow it. It 
 
 Installation is complete when the status in the **General** tab says **Running**, or **Basic mode** in basic mode.
 
-The app uses the internet only to check for updates. Once a day, and each time it starts, it asks GitHub for the latest version number. You can turn this off in **General → Check for updates once a day**. It sends nothing about your files or settings, but GitHub sees your IP address, as with any connection.
+### Internet and privacy
 
-To restore your tabs, it saves the paths of open folders on this Mac only, in `~/Library/Application Support/Finder Mate/tabs.json`. The file is deleted when you turn this off in **Settings → Tabs**.
+- **It uses the internet only to check for updates.** Once a day, and each time it starts, it asks GitHub for the latest version number.
+- **It sends nothing about your files or settings.** GitHub sees your IP address, as with any connection.
+- **To turn it off:** **General → Check for updates once a day**
+- **The paths of open folders stay on this Mac.** They are used to restore your tabs, and are deleted when you turn this off in **Settings → Tabs**.<br>Saved in: `~/Library/Application Support/Finder Mate/tabs.json`
 
 ## Troubleshooting
 
@@ -233,7 +278,13 @@ It builds and installs the new version, and Finder switches to it at once. The s
 
 ## Feedback
 
-Did it work, or not? Please send an [installation report](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml). You can also report a [bug](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml) or correct a [translation](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml). See [CONTRIBUTING.md](CONTRIBUTING.md) for code, and [SECURITY.md](SECURITY.md) for security problems.
+Did it work, or not? Either way, it helps to know.
+
+- [Send an installation report](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml)
+- [Report a bug](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml)
+- [Correct a translation](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml)
+- Code: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security problems: [SECURITY.md](SECURITY.md)
 
 ## Support
 

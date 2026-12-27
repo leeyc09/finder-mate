@@ -7,7 +7,13 @@
 Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标签、Visor、剪切粘贴和拷贝路径**。
 
 > [!WARNING]
-> **安装之前：** 有两种模式。**基本模式**无需关闭 Mac 的安全功能。**完整模式**必须关闭 SIP 和库验证，这会降低整台 Mac 的安全性，并且仅适用于 Finder `1865.1.20`（macOS 27.2）。需要 Apple 芯片，未经 Apple 公证，只在一台 Mac 上测试过。[了解详情](#️-安装前请务必阅读)
+> **安装之前**
+>
+> - **基本模式**无需关闭 Mac 的安全功能。
+> - **完整模式**必须**关闭 SIP 和库验证**，这会降低整台 Mac 的安全性。
+> - 需要 Apple 芯片。未经 Apple 公证，只在一台 Mac 上测试过。
+>
+> [了解详情](#️-安装前请务必阅读)
 
 [![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor_me-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/leeyc09)
 
@@ -28,7 +34,15 @@ Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标
 | Visor | ✓ 简单版：没有滑动效果，每次打开新窗口 | ✓ |
 | 标签页栏、彩色标签、程序坞进度条 | – | ✓ |
 
-只有当 Mac 已满足条件时，`install.sh` 才会安装完整模式，否则安装基本模式。如要自行选择基本模式，请使用 `./install.sh --basic`。尚未在开启 SIP 的 Mac 上测试，[欢迎告诉我们结果](https://github.com/leeyc09/finder-mate/issues/new/choose)。基本模式的右键菜单需要先手动打开一次：在 Finder Mate 设置中点按**打开…**。
+**会安装哪种模式？**
+
+- 如果 Mac 已满足条件，会安装完整模式，否则安装基本模式。
+- 如要自行选择基本模式，请运行 `./install.sh --basic`。
+
+**使用基本模式时**
+
+- 右键菜单需要先手动打开一次：在 Finder Mate 设置中点按**打开…**。
+- 尚未在开启 SIP 的 Mac 上测试，[欢迎告诉我们结果](https://github.com/leeyc09/finder-mate/issues/new/choose)。
 
 ## 为什么要做它
 
@@ -40,9 +54,16 @@ Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标
 
 ## ⚠️ 安装前请务必阅读
 
-- **完整模式必须关闭 Mac 的安全功能。** Finder Mate 需要把代码放进 Finder，因此要关闭系统完整性保护（SIP）和库验证。这会**降低整台 Mac 的安全性**，而不只是 Finder。如果不清楚这意味着什么，最好不要安装。
+**完整模式必须关闭 Mac 的安全功能。**
+
+它需要把代码放进 Finder，因此要关闭系统完整性保护（SIP）和库验证。<br>
+这会**降低整台 Mac 的安全性**，而不只是 Finder。如果不清楚这意味着什么，请使用基本模式。
+
+**两种模式都请注意**
+
 - 不建议在工作用 Mac 或存有重要数据的 Mac 上使用。
-- 这是个人制作的早期版本（0.4），只在一台 Mac 上测试过。不提供任何担保，请先备份。
+- 这是个人制作的早期版本（0.4），只在一台 Mac 上测试过。
+- 不提供任何担保，请先备份。
 
 ## 系统要求
 
@@ -59,11 +80,24 @@ Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标
 defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion
 ```
 
-自行构建需要证书。在 Xcode 的 **Settings → Accounts** 中添加 Apple 账户，然后选择 **Manage Certificates… → + → Apple Development**。使用下载版则不需要 Xcode 和证书。
+**只有自行构建时**才需要证书。使用下载版不需要 Xcode，也不需要证书。
+
+1. 在 Xcode 的 **Settings → Accounts** 中添加 Apple 账户。
+2. 选择 **Manage Certificates… → + → Apple Development**。
 
 ## 功能
 
-标签页相关功能、彩色标签、彩色边栏和程序坞进度条仅在完整模式下可用。
+### 两种模式均可用
+
+| 功能 | 用法 |
+|---|---|
+| 双栏模式 | `⌘U`。并排显示两个文件夹 |
+| 剪切粘贴 | `⌘X`，然后 `⌘V`，或使用右键菜单 |
+| 拷贝路径 | 右键 → 拷贝路径。路径、URL、HFS、Windows 或名称 |
+| Visor | <kbd>⌃⌥V</kbd>。在任何 App 中，Finder 都会从屏幕底部滑出 |
+| 更新提醒 | 每天检查一次，有新版本时提醒。安装需自行完成 |
+
+### 仅完整模式
 
 | 功能 | 用法 |
 |---|---|
@@ -73,14 +107,9 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 | 恢复标签页 | Finder 重新启动后，之前的窗口和标签页会回来 |
 | 紧凑的标签页栏 | 设置 → 标签页（默认关闭） |
 | 用数字切换标签页 | `⌘1` 至 `⌘9`（默认关闭） |
-| 双栏模式 | `⌘U`。并排显示两个文件夹 |
-| 剪切粘贴 | `⌘X`，然后 `⌘V`，或使用右键菜单 |
-| 拷贝路径 | 右键 → 拷贝路径。路径、URL、HFS、Windows 或名称 |
 | 彩色标签 | 用标签颜色填充文件名 |
 | 彩色边栏 | 用真正的文件夹图标代替边栏符号 |
-| Visor | <kbd>⌃⌥V</kbd>。在任何 App 中，Finder 都会从屏幕底部滑出 |
 | 程序坞进度条 | 在程序坞的 Finder 图标上显示拷贝进度 |
-| 更新提醒 | 每天检查一次，有新版本时提醒。安装需自行完成 |
 
 ### 双栏模式
 ![双栏模式](docs/dual.png)
@@ -108,11 +137,12 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 
 我用来测试的 Mac 使用了以下三项设置。是否只需其中一部分，尚未确认。
 
-1. 将 Mac 关机，然后按住电源按钮，选择**选项 → 继续**进入恢复模式。打开**实用工具 → 终端**，运行以下命令并重新启动。
+1. 将 Mac 关机，按住电源按钮，选择**选项 → 继续**进入恢复模式。
+2. 打开**实用工具 → 终端**，运行以下命令并重新启动。
    ```bash
    csrutil disable
    ```
-2. 重新启动后，在终端中运行以下命令，然后再次重新启动。
+3. 重新启动后，在终端中运行以下命令，然后再次重新启动。
    ```bash
    sudo defaults write /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation -bool true
    sudo nvram boot-args=-arm64e_preview_abi
@@ -121,7 +151,13 @@ defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVers
 
 ### 2. 安装 App
 
-**下载（无需 Xcode）。** 从[最新版本](https://github.com/leeyc09/finder-mate/releases/latest)下载 `FinderMate-<版本>.zip` 并解压。在终端中输入 `bash` 和一个空格，把文件夹中的 `install.sh` 拖到窗口中，然后按 Return。随附的 **Read Me First.html** 以五种语言说明了详细步骤。
+#### 方法 1：下载（无需 Xcode）
+
+1. 从[最新版本](https://github.com/leeyc09/finder-mate/releases/latest)下载 `FinderMate-<版本>.zip` 并解压。
+2. 在终端中输入 `bash` 和一个空格。
+3. 把文件夹中的 `install.sh` 拖到终端窗口中，然后按 Return。
+
+随附的 **Read Me First.html** 以五种语言说明了详细步骤。
 
 如需先检查下载的文件，请将此命令的结果与版本说明中的 SHA-256 比较：
 
@@ -131,7 +167,7 @@ shasum -a 256 ~/Downloads/FinderMate-*.zip
 
 下载版未经 Apple 公证，因此会被 macOS 阻止。安装脚本会说明这一点，并在解除阻止前先询问。
 
-**或从源代码构建：**
+#### 方法 2：从源代码构建
 
 ```bash
 git clone https://github.com/leeyc09/finder-mate.git
@@ -139,7 +175,13 @@ cd finder-mate
 ./install.sh
 ```
 
-`install.sh` 会先检查这台 Mac 并指出缺少的条件，然后构建、测试并安装 App。它不会更改安全设置。如果需要向 `/Library/ScriptingAdditions` 安装内容，macOS 会要求输入密码。只想检查时，请运行 `./install.sh --check`。
+`install.sh` 会依次执行：
+
+1. 检查这台 Mac，并指出缺少的条件。
+2. 构建并测试 App。
+3. 安装 App。如果需要向 `/Library/ScriptingAdditions` 安装内容，macOS 会要求输入密码。
+
+它不会更改安全设置。只想检查时，请运行 `./install.sh --check`。
 
 <details>
 <summary>手动安装</summary>
@@ -177,9 +219,12 @@ open ~/Applications/"Finder Mate.app"
 
 当**通用**标签页中的状态显示**正在运行**（基本模式下为**基本模式**）时，安装就完成了。
 
-App 只在检查更新时连接互联网。每天一次以及每次启动时，它会向 GitHub 查询最新版本号。可以在**通用 → 每天检查一次更新**中关闭。它不会发送文件或设置信息，但与任何连接一样，GitHub 能看到你的 IP 地址。
+### 联网与隐私
 
-为了恢复标签页，已打开文件夹的路径只会保存在这台 Mac 的 `~/Library/Application Support/Finder Mate/tabs.json` 中。在**设置 → 标签页**中关闭恢复功能后，该文件会被删除。
+- **只在检查更新时联网。** 每天一次以及每次启动时，它会向 GitHub 查询最新版本号。
+- **不会发送文件或设置信息。** 但与任何连接一样，GitHub 能看到你的 IP 地址。
+- **关闭方法：** **通用 → 每天检查一次更新**
+- **已打开文件夹的路径只保存在这台 Mac 上。** 它用于恢复标签页，在**设置 → 标签页**中关闭恢复功能后会被删除。<br>保存位置：`~/Library/Application Support/Finder Mate/tabs.json`
 
 ## 疑难解答
 
@@ -233,7 +278,13 @@ git pull && ./install.sh
 
 ## 反馈
 
-安装成功了吗？无论成功与否，都欢迎提交[安装结果](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml)。也可以报告[错误](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml)或[修正翻译](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml)。代码贡献请看 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题请看 [SECURITY.md](SECURITY.md)。
+安装成功了吗？无论成功与否，都欢迎告诉我们。
+
+- [提交安装结果](https://github.com/leeyc09/finder-mate/issues/new?template=1-install.yml)
+- [报告错误](https://github.com/leeyc09/finder-mate/issues/new?template=2-bug.yml)
+- [修正翻译](https://github.com/leeyc09/finder-mate/issues/new?template=3-translation.yml)
+- 代码贡献：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 安全问题：[SECURITY.md](SECURITY.md)
 
 ## 支持
 
