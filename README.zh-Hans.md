@@ -62,7 +62,7 @@ Finder Mate 为 macOS 的 Finder 加上**标签页栏、双栏模式、彩色标
 **两种模式都请注意**
 
 - 不建议在工作用 Mac 或存有重要数据的 Mac 上使用。
-- 这是个人制作的早期版本（0.4），只在一台 Mac 上测试过。
+- 这是个人制作的早期版本（0.5），只在一台 Mac 上测试过。
 - 不提供任何担保，请先备份。
 
 ## 系统要求
@@ -182,6 +182,8 @@ cd finder-mate
 3. 安装 App。如果需要向 `/Library/ScriptingAdditions` 安装内容，macOS 会要求输入密码。
 
 它不会更改安全设置。只想检查时，请运行 `./install.sh --check`。
+
+安装后要查看各部分是否正常工作，请运行 `./install.sh --status`。它会检查文件、应用、右键菜单（完整模式下为 Finder 内的部分）和辅助功能权限。
 
 <details>
 <summary>手动安装</summary>

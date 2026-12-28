@@ -62,7 +62,7 @@ This **lowers the security of the whole Mac**, not only of Finder. If you are no
 **Both modes**
 
 - Do not use Finder Mate on a work Mac or on a Mac with important data.
-- This is an early version (0.4) by one person, tested on one Mac.
+- This is an early version (0.5) by one person, tested on one Mac.
 - It comes with no warranty, so back up first.
 
 ## Requirements
@@ -182,6 +182,8 @@ What `install.sh` does:
 3. Installs it. macOS asks for your password if something has to go into `/Library/ScriptingAdditions`.
 
 It never changes the security settings. To run only the checks, use `./install.sh --check`.
+
+To see whether each installed part works, use `./install.sh --status`. It checks the files, the app, the right-click menu or the part inside Finder, and the Accessibility permission.
 
 <details>
 <summary>Install by hand</summary>

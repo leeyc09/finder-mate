@@ -62,7 +62,7 @@ Esto **reduce la seguridad de todo el Mac**, no solo de Finder. Si no tienes cla
 **En ambos modos**
 
 - No se recomienda en un Mac de trabajo ni en uno con datos importantes.
-- Es una versión temprana (0.4), hecha por una persona y probada en un solo Mac.
+- Es una versión temprana (0.5), hecha por una persona y probada en un solo Mac.
 - No tiene garantía, así que haz antes una copia de seguridad.
 
 ## Requisitos
@@ -182,6 +182,8 @@ Qué hace `install.sh`:
 3. La instala. macOS pide la contraseña si hay que poner algo en `/Library/ScriptingAdditions`.
 
 No cambia los ajustes de seguridad. Para hacer solo las comprobaciones, usa `./install.sh --check`.
+
+Para ver si funciona cada parte instalada, usa `./install.sh --status`. Comprueba los archivos, la app, el menú contextual (o la parte dentro del Finder en el modo completo) y el permiso de Accesibilidad.
 
 <details>
 <summary>Instalar a mano</summary>

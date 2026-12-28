@@ -16,6 +16,7 @@ import FinderSync
             guard p.count == 3 else { return }
             self?.on = p[0] == "1"; self?.cut = Int(p[1]) ?? -1; UserDefaults.standard.set(p[2], forKey: "language")
         }
+        center.addObserver(forName: .init("local.findermate.hello"), object: nil, queue: .main) { [weak self] _ in self?.tell("here") }      // for the report (Sources/Report.swift)
         tell("menu:0")
     }
     private func tell(_ s: String) { center.postNotificationName(.init("local.findermate.ask"), object: s, userInfo: nil, deliverImmediately: true) }

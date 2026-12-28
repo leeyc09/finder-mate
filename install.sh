@@ -2,6 +2,7 @@
 # install.sh          checks this Mac, then builds, tests and installs Finder Mate; run it again after "git pull" to update
 # install.sh --check  only checks
 # install.sh --basic  installs basic mode even if this Mac could have full mode
+# install.sh --status  shows whether each part of the installed Finder Mate works
 # Full mode puts a part into Finder and needs security features of the Mac to be off. Without them it installs basic mode, which needs none of that.
 # The ready-made download uses the same script: there it checks the signatures and installs, with nothing to build.
 # It never changes the security settings of the Mac: it says what is missing, and you decide.
@@ -25,8 +26,50 @@ lack() { printf '  – '; t "$1" "$2"; shift 2; LACK=$((LACK + 1)); while [ $# -
 stop() { printf '\n'; t "$@"; exit 1; }
 hash_of() { codesign -dvvv "$1" 2>&1 | sed -n 's/^CDHash=//p'; }
 
-case "$1" in ''|--check) ;; --basic) BASIC=1 ;; *) t "Usage: ./install.sh [--check | --basic]" "사용법: ./install.sh [--check | --basic]"; exit 2 ;; esac
+case "$1" in ''|--check|--status) ;; --basic) BASIC=1 ;; *) t "Usage: ./install.sh [--check | --basic | --status]" "사용법: ./install.sh [--check | --basic | --status]"; exit 2 ;; esac
 [ "$(id -u)" != 0 ] || stop "Run this without sudo. It asks for your password only when it needs it." "sudo 없이 실행해 주세요. 암호는 필요할 때만 물어봅니다."
+
+todo() { printf '  ✗ '; t "$1" "$2"; printf '      '; t "$3" "$4"; TODO=$((TODO + 1)); }
+said() { printf '%s\n' "$REPORT" | sed -n "s/^$1=//p"; }
+# report <seconds>: asks each part whether it works. A part that is still starting gets that long.
+report() {
+  TODO=0; step "Checking that each part works" "부분별 작동 확인"
+  printf '  '; t "macOS $(sw_vers -productVersion), Finder $(defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion 2>/dev/null), $(csrutil status 2>/dev/null | head -1)" "macOS $(sw_vers -productVersion), Finder $(defaults read /System/Library/CoreServices/Finder.app/Contents/Info CFBundleVersion 2>/dev/null), $(csrutil status 2>/dev/null | head -1)"
+  if [ ! -d "$APP" ]; then todo "Finder Mate is not installed in ~/Applications" "~/Applications에 Finder Mate가 없습니다" "Run install.sh to install it." "install.sh를 실행해 설치하세요."; return 1; fi
+  if ! codesign --verify --deep --strict "$APP" 2>/dev/null; then todo "Files: damaged or changed" "파일: 손상되었거나 바뀌었습니다" "Install it again." "다시 설치해 주세요."
+  elif xattr -r "$APP" 2>/dev/null | grep -q com.apple.quarantine; then todo "Files: marked as downloaded, so macOS may block them" "파일: 내려받은 파일로 표시되어 있어 macOS가 막을 수 있습니다" "Install it again with install.sh." "install.sh로 다시 설치해 주세요."
+  else ok "Files: signature intact, no download block" "파일: 서명이 온전하고, 내려받기 차단 표시가 없음"; fi
+
+  UNTIL=$(($(date +%s) + $1))
+  while :; do
+    REPORT=; ! pgrep -x FinderMate >/dev/null || ! grep -q local.findermate.reported "$APP/Contents/MacOS/FinderMate" || REPORT=$("$APP/Contents/MacOS/FinderMate" --status 2>/dev/null)
+    if [ -n "$REPORT" ] && [ "$(said menu)" != silent ] && { [ "$(said mode)" = basic ] || [ "$(said inside)" = 1 ]; }; then break; fi
+    [ "$(date +%s)" -lt $UNTIL ] || break; sleep 1
+  done
+  if [ -z "$REPORT" ]; then
+    if pgrep -x FinderMate >/dev/null; then todo "App: open, but it does not answer" "앱: 켜져 있지만 응답이 없습니다" "Quit Finder Mate and open it again. Versions up to 0.4 cannot answer." "Finder Mate를 종료했다가 다시 여세요. 0.4 이하 버전은 응답하지 못합니다."
+    else todo "App: not running" "앱: 실행 중이 아닙니다" "Open Finder Mate in ~/Applications. If macOS blocks it, install it again with install.sh." "~/Applications의 Finder Mate를 여세요. macOS가 막으면 install.sh로 다시 설치해 주세요."; fi
+    return 1
+  fi
+  if [ "$(said mode)" = basic ]; then ok "App: $(said version) is running, basic mode" "앱: $(said version) 실행 중, 기본 모드"
+  else
+    ok "App: $(said version) is running, full mode" "앱: $(said version) 실행 중, 전체 모드"
+    if [ "$(said inside)" = 1 ]; then ok "Part inside Finder: running" "Finder 안에 넣는 부분: 작동 중"
+    else todo "Part inside Finder: not running ($(said state))" "Finder 안에 넣는 부분: 작동하지 않음 ($(said state))" "See Troubleshooting in the README." "README의 문제 해결을 봐 주세요."; fi
+  fi
+  case "$(said menu)" in
+    on) ok "Right-click menu: answers" "오른쪽 클릭 메뉴: 응답함" ;;
+    off) todo "Right-click menu: not turned on in macOS" "오른쪽 클릭 메뉴: macOS에서 켜지 않음" "Open Finder Mate once more and choose Turn On… in its settings." "Finder Mate를 한 번 더 열고 설정에서 '켜기…'를 누르세요." ;;
+    silent) todo "Right-click menu: turned on, but it does not answer. macOS may have blocked it." "오른쪽 클릭 메뉴: 켜져 있지만 응답이 없습니다. macOS가 막았을 수 있습니다." "Relaunch Finder: hold Option, right-click Finder in the Dock, and choose Relaunch. Then check again." "Option 키를 누른 채 Dock의 Finder를 오른쪽 클릭해 재실행한 뒤 다시 확인하세요." ;;
+  esac
+  if [ "$(said accessibility)" = 1 ]; then ok "Accessibility permission: allowed" "손쉬운 사용 권한: 허용됨"
+  else todo "Accessibility permission: not allowed, so ⌘X and ⌘V do not move files" "손쉬운 사용 권한: 허용되지 않아 ⌘X, ⌘V로 파일을 옮길 수 없음" "Allow Finder Mate in System Settings → Privacy & Security → Accessibility." "시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 Finder Mate를 허용해 주세요."; fi
+  [ $TODO = 0 ]
+}
+if [ "$1" = --status ]; then
+  if report 3; then printf '\n'; t "Everything works." "모두 작동합니다."; exit 0; fi
+  printf '\n'; t "Not everything works yet. See the lines marked ✗." "아직 작동하지 않는 부분이 있습니다. ✗ 표시를 봐 주세요."; exit 1
+fi
 
 step "Checking this Mac" "이 Mac 확인"
 if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ]; then ok "Apple silicon" "Apple Silicon"; else no "Apple silicon is required" "Apple Silicon Mac이 필요합니다"; fi
@@ -83,7 +126,7 @@ if [ -n "$READY" ]; then
     codesign --verify --strict -R="certificate leaf = H\"$LEAF\"" "$f" 2>/dev/null || stop "$f is damaged or was changed. Download it again." "${f} 파일이 손상되었거나 바뀌었습니다. 다시 내려받아 주세요."
   done
   ok "All parts are signed by Finder Mate" "모두 Finder Mate가 서명한 파일입니다"
-  if xattr -r . 2>/dev/null | grep -q com.apple.quarantine; then
+  if xattr -r files 2>/dev/null | grep -q com.apple.quarantine; then
     printf '\n'
     t "Apple has not checked this software (it is not notarized), so macOS blocks it." "이 프로그램은 Apple의 확인(공증)을 받지 않아 macOS가 막습니다."
     t "If you go on, macOS will no longer block these files. Do so only if you got them from github.com/leeyc09/finder-mate." "계속하면 macOS가 이 파일들을 더 이상 막지 않습니다. github.com/leeyc09/finder-mate에서 받은 경우에만 계속하세요."
@@ -138,7 +181,6 @@ V=$(defaults read "$APP/Contents/Info" CFBundleShortVersionString); IN=
 [ -n "$BASIC" ] || for _ in 1 2 3 4 5 6 7 8; do case "$(./$FM status 2>/dev/null)" in "$(cat "$INSIDE/current")":*) IN=1; break ;; esac; sleep 1; done
 printf '\n'
 if [ -n "$BASIC" ]; then t "Finder Mate $V is installed in basic mode." "Finder Mate ${V}을(를) 기본 모드로 설치했습니다."
-  t "For the right-click menu, open Finder Mate once more and choose Turn On… in its settings." "오른쪽 클릭 메뉴를 쓰려면 Finder Mate를 한 번 더 열고 설정에서 '켜기…'를 누르세요."
 elif [ -n "$CHANGED" ] && [ -n "$WAS" ]; then
   t "Finder Mate $V is installed. Restart Finder once to use it: hold Option, right-click Finder in the Dock, and choose Relaunch." "Finder Mate ${V}을(를) 설치했습니다. Finder를 한 번 다시 켜 주세요. Option 키를 누른 채 Dock의 Finder를 오른쪽 클릭하고 재실행을 고르면 됩니다."
 elif [ -n "$IN" ]; then t "Finder Mate $V is installed and running." "Finder Mate ${V}을(를) 설치했고, 작동 중입니다."
@@ -147,4 +189,5 @@ else
   if pgrep -x TotalFinder >/dev/null; then t "TotalFinder is running. Quit it first." "TotalFinder가 켜져 있습니다. 먼저 종료해 주세요."; fi
   t "Allow what macOS asks for. Then open Finder Mate once more to see its settings and status." "macOS가 묻는 권한을 허용해 주세요. 그다음 Finder Mate를 한 번 더 열면 설정과 상태가 보입니다."
 fi
-t "For ⌘X and ⌘V, allow Finder Mate in System Settings → Privacy & Security → Accessibility." "⌘X, ⌘V를 쓰려면 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 Finder Mate를 허용해 주세요."
+if ! report 8; then printf '\n'; t "To check again after you have done what is marked ✗: bash \"$PWD/install.sh\" --status" "✗ 표시된 것을 마친 뒤 다시 확인하려면: bash \"$PWD/install.sh\" --status"; fi
+exit 0

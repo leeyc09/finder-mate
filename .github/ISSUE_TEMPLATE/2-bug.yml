@@ -52,7 +52,7 @@ body:
     id: version
     attributes:
       label: Finder Mate and macOS version / Finder Mate와 macOS 버전
-      placeholder: Finder Mate 0.4 (basic mode / 기본 모드), macOS 27.2
+      placeholder: Finder Mate 0.5 (basic mode / 기본 모드), macOS 27.2
     validations:
       required: true
   - type: input

@@ -25,7 +25,7 @@ body:
     id: version
     attributes:
       label: Finder Mate version and mode / Finder Mate 버전과 모드
-      placeholder: 0.4, basic mode / 기본 모드
+      placeholder: 0.5, basic mode / 기본 모드
     validations:
       required: true
   - type: dropdown
@@ -50,7 +50,9 @@ body:
       label: Result of the check / 확인 결과
       description: |
         In Terminal, type `bash `, drag install.sh onto the window, add ` --check`, press Return, and paste what it says. It changes nothing.
+        After installing 0.5 or later, use ` --status` instead: it shows whether each part works.
         터미널에 `bash `를 입력하고 install.sh를 끌어다 놓은 뒤 ` --check`를 붙여 실행하고, 나온 내용을 붙여 넣어 주세요. 아무것도 바꾸지 않습니다.
+        0.5 이상을 설치했다면 대신 ` --status`를 쓰세요. 부분별로 작동하는지 보여 줍니다.
       render: text
     validations:
       required: true

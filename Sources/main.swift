@@ -4,7 +4,7 @@ import ServiceManagement
 
 final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    let input = Input(), dual = DualMode(), outer = OuterVisor(), inside = Inside(), updates = Updates(), store = UserDefaults.standard
+    let input = Input(), dual = DualMode(), outer = OuterVisor(), inside = Inside(), updates = Updates(), report = Report(), store = UserDefaults.standard
     let quiet = CommandLine.arguments.contains("--no-prompt")
 
     func applicationDidFinishLaunching(_ n: Notification) {
@@ -20,7 +20,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.image = NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "Finder Mate")
         let m = NSMenu(); m.delegate = self; m.autoenablesItems = false; item.menu = m
         input.onDual = { [self] in toggleDual() }
-        updates.start()
+        updates.start(); report.start(inside) { [store] in store.bool(forKey: "context") }
         load()
         if !quiet { AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary) }
         connect()
@@ -45,6 +45,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func asked(_ s: String) {
         let p = s.split(separator: ":").map(String.init), board = NSPasteboard.general
         if p[0] == "menu" { tellMenu(); return }
+        if p[0] == "here" { report.heardMenu(); return }
         guard var n = p.last.flatMap(Int.init), n == board.changeCount else { return }
         if let list = board.string(forType: .init("local.findermate.files")) {      // from the extension, which cannot put files there itself
             let files = list.split(separator: "\n").compactMap { URL(string: String($0)) }.filter(\.isFileURL)
@@ -162,6 +163,9 @@ func logicTest() -> Int32 {
     eq(Inside.basic(chosen: false, installed: true, protected: false), false, "full mode when nothing is in the way")
     eq(Inside.basic(chosen: true, installed: true, protected: false), true, "basic mode when chosen")
     eq(Inside.basic(chosen: false, installed: false, protected: false), true, "basic mode without the add-on")
+    eq(Report.menu(basic: true, wanted: true, enabled: true, answered: true), "on", "the menu answers"); eq(Report.menu(basic: true, wanted: true, enabled: true, answered: false), "silent", "the menu is on but blocked")
+    eq(Report.menu(basic: true, wanted: true, enabled: false, answered: false), "off", "the menu is not turned on"); eq(Report.menu(basic: true, wanted: false, enabled: true, answered: true), "unused", "the menu is not wanted")
+    eq(Report.menu(basic: false, wanted: true, enabled: false, answered: false), "unused", "full mode has its own menu")
     let screen = CGRect(x: 0, y: 39, width: 1800, height: 1130)
     eq(OuterVisor.area(screen, percent: 50), CGRect(x: 0, y: 604, width: 1800, height: 565), "the Visor is the lower part")
     eq(OuterVisor.area(screen, percent: 5).height, 283, "the Visor is never too low"); eq(OuterVisor.area(screen, percent: 50).maxY, screen.maxY, "the Visor ends where the screen does")
@@ -197,6 +201,7 @@ func logicTest() -> Int32 {
 }
 
 if CommandLine.arguments.contains("--logictest") { exit(logicTest()) }
+if CommandLine.arguments.contains("--status") { exit(Report.printed()) }
 NSApplication.shared.setActivationPolicy(.accessory)       // before App(), whose menu bar item needs it
 let delegate = App()
 NSApp.delegate = delegate
